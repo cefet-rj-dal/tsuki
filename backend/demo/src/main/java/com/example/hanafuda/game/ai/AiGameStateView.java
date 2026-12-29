@@ -11,20 +11,34 @@ public record AiGameStateView(
         List<AiCardDTO> hand,
         List<AiCardDTO> tableCards,
         List<AiCardDTO> capturedCards,
+        List<AiCardDTO> opponentCapturedCards,
         String turnPhase,
         String gameMode,
         Boolean captureRequired,
         Integer drawPileSize
 ) {
 
+    public AiGameStateView(
+            List<AiCardDTO> hand,
+            List<AiCardDTO> tableCards,
+            List<AiCardDTO> capturedCards,
+            String turnPhase,
+            String gameMode,
+            Boolean captureRequired,
+            Integer drawPileSize
+    ) {
+        this(hand, tableCards, capturedCards, List.of(), turnPhase, gameMode, captureRequired, drawPileSize);
+    }
+
     public static AiGameStateView fromRequest(AiMoveRequestDTO request) {
         if (request == null) {
-            return new AiGameStateView(List.of(), List.of(), List.of(), "PLAY", "ADVANCED", Boolean.FALSE, 0);
+            return new AiGameStateView(List.of(), List.of(), List.of(), List.of(), "PLAY", "ADVANCED", Boolean.FALSE, 0);
         }
         return new AiGameStateView(
                 copyOf(request.hand()),
                 copyOf(request.tableCards()),
                 copyOf(request.capturedCards()),
+                copyOf(request.opponentCapturedCards()),
                 request.turnPhase() == null || request.turnPhase().isBlank() ? "PLAY" : request.turnPhase().trim().toUpperCase(),
                 request.gameMode() == null || request.gameMode().isBlank() ? "ADVANCED" : request.gameMode().trim().toUpperCase(),
                 request.captureRequired() == null ? Boolean.FALSE : request.captureRequired(),
@@ -36,6 +50,7 @@ public record AiGameStateView(
                 cardsFromStrings(state == null ? null : state.getUserHand()),
                 cardsFromStrings(state == null ? null : state.getTableCards()),
                 cardsFromStrings(state == null ? null : state.getUserCapturedCards()),
+                cardsFromStrings(state == null ? null : state.getOpponentCapturedCards()),
                 safeUpper(state == null ? null : state.getTurnPhase(), "PLAY"),
                 safeUpper(state == null ? null : state.getGameMode(), "ADVANCED"),
                 state != null && Boolean.TRUE.equals(state.getCaptureRequired()),
@@ -47,6 +62,7 @@ public record AiGameStateView(
                 cardsFromStrings(state == null ? null : state.getOpponentHand()),
                 cardsFromStrings(state == null ? null : state.getTableCards()),
                 cardsFromStrings(state == null ? null : state.getOpponentCapturedCards()),
+                cardsFromStrings(state == null ? null : state.getUserCapturedCards()),
                 safeUpper(state == null ? null : state.getTurnPhase(), "PLAY"),
                 safeUpper(state == null ? null : state.getGameMode(), "ADVANCED"),
                 state != null && Boolean.TRUE.equals(state.getCaptureRequired()),
@@ -64,7 +80,7 @@ public record AiGameStateView(
                 .toList();
     }
 
-    private static AiCardDTO cardFromRaw(String raw) {
+    public static AiCardDTO cardFromRaw(String raw) {
         String id = raw.trim();
         String lower = id.toLowerCase(Locale.ROOT);
         Integer month = AiCardCatalog.monthFromId(lower);

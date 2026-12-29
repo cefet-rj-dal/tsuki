@@ -7,10 +7,24 @@ public record AiMoveRequestDTO(
         List<AiCardDTO> hand,
         List<AiCardDTO> tableCards,
         List<AiCardDTO> capturedCards,
+        List<AiCardDTO> opponentCapturedCards,
         String turnPhase,
         String gameMode,
         Boolean captureRequired,
         Integer drawPileSize,
         int turnIndex
 ) {
+    public AiMoveRequestDTO(
+            String algorithmType,
+            List<AiCardDTO> hand,
+            List<AiCardDTO> tableCards,
+            List<AiCardDTO> capturedCards,
+            String turnPhase,
+            String gameMode,
+            Boolean captureRequired,
+            Integer drawPileSize,
+            int turnIndex
+    ) {
+        this(algorithmType, hand, tableCards, capturedCards, List.of(), turnPhase, gameMode, captureRequired, drawPileSize, turnIndex);
+    }
 }

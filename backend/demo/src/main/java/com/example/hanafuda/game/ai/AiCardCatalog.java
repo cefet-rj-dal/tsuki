@@ -121,6 +121,13 @@ public final class AiCardCatalog {
         };
     }
 
+    public static List<com.example.hanafuda.domain.dto.AiCardDTO> allCards() {
+        return NAMES.keySet().stream()
+                .sorted()
+                .map(AiGameStateView::cardFromRaw)
+                .toList();
+    }
+
     public static Optional<String> nameForId(String id) {
         if (id == null || id.isBlank()) {
             return Optional.empty();

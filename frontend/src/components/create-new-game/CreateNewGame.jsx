@@ -18,34 +18,58 @@ import chibi9 from '../../images/avatars/chibimaker9.png';
 import chibi10 from '../../images/avatars/chibimaker10.png';
 
 const opponents = [
-    { id: 'algo1', name: 'Sakura', img: chibi1, rarity: 'legendary', difficulty: 'Mestre', algorithmType: 'RANDOM_PLAYER' },
-    { id: 'algo2', name: 'Kitsune', img: chibi2, rarity: 'epic', difficulty: 'Avan\u00e7ado', algorithmType: 'GREEDY_PLAYER' },
-    { id: 'algo3', name: 'Ninja', img: chibi3, rarity: 'rare', difficulty: 'Intermedi\u00e1rio', algorithmType: 'MCTS_PLAYER' },
-    { id: 'algo4', name: 'Samurai', img: chibi4, rarity: 'common', difficulty: 'Iniciante', algorithmType: 'EXPECTI_MINIMAX_PLAYER' },
-    { id: 'algo5', name: 'Geisha', img: chibi5, rarity: 'epic', difficulty: 'Avan\u00e7ado', algorithmType: 'GREEDY_PLAYER' },
-    { id: 'algo6', name: 'Ronin', img: chibi6, rarity: 'rare', difficulty: 'Intermedi\u00e1rio', algorithmType: 'RANDOM_PLAYER' },
-    { id: 'algo7', name: 'Shogun', img: chibi7, rarity: 'legendary', difficulty: 'Mestre', algorithmType: 'EXPECTI_MINIMAX_PLAYER' },
-    { id: 'algo8', name: 'Monk', img: chibi8, rarity: 'common', difficulty: 'Iniciante', algorithmType: 'RANDOM_PLAYER' },
-    { id: 'algo9', name: 'Tengu', img: chibi9, rarity: 'epic', difficulty: 'Avan\u00e7ado', algorithmType: 'MCTS_PLAYER' },
-    { id: 'algo10', name: 'Dragon', img: chibi10, rarity: 'legendary', difficulty: 'Mestre', algorithmType: 'EXPECTI_MINIMAX_PLAYER' },
+    { id: 'algo1', name: 'Sakura', img: chibi1, rarity: 'common', difficulty: 'Iniciante', algorithmType: 'GREEDY_PLAYER' },
+    { id: 'algo2', name: 'Kitsune', img: chibi2, rarity: 'rare', difficulty: 'Intermedi\u00e1rio', algorithmType: 'DEFENSIVE_GREEDY_PLAYER' },
+    { id: 'algo3', name: 'Ninja', img: chibi3, rarity: 'rare', difficulty: 'Intermedi\u00e1rio', algorithmType: 'SHIKO_GREEDY_PLAYER' },
+    { id: 'algo4', name: 'Samurai', img: chibi4, rarity: 'rare', difficulty: 'Intermedi\u00e1rio', algorithmType: 'NANATAN_GREEDY_PLAYER' },
+    { id: 'algo5', name: 'Geisha', img: chibi5, rarity: 'epic', difficulty: 'Avan\u00e7ado', algorithmType: 'SHIKO_NANATAN_GREEDY_PLAYER' },
+    { id: 'algo6', name: 'Ronin', img: chibi6, rarity: 'epic', difficulty: 'Avan\u00e7ado', algorithmType: 'ADAPTIVE_GREEDY_PLAYER' },
+    { id: 'algo7', name: 'Shogun', img: chibi7, rarity: 'epic', difficulty: 'Avan\u00e7ado', algorithmType: 'EXPECTI_MINIMAX_PLAYER' },
+    { id: 'algo8', name: 'Monk', img: chibi8, rarity: 'legendary', difficulty: 'Mestre', algorithmType: 'YAKU_EXPECTI_MINIMAX_PLAYER' },
+    { id: 'algo9', name: 'Tengu', img: chibi9, rarity: 'legendary', difficulty: 'Mestre', algorithmType: 'MCTS_PLAYER' },
+    { id: 'algo10', name: 'Dragon', img: chibi10, rarity: 'legendary', difficulty: 'Mestre', algorithmType: 'IS_MCTS_PLAYER' },
 ];
 
 const algorithmDetails = {
-    RANDOM_PLAYER: {
-        label: 'Random',
-        summary: 'Escolhe entre jogadas legais sem heuristica.',
-    },
     GREEDY_PLAYER: {
         label: 'Greedy',
         summary: 'Prioriza capturas e pontuacao imediata.',
     },
-    MCTS_PLAYER: {
-        label: 'MCTS',
-        summary: 'Simula cenarios para escolher a jogada mais promissora.',
+    DEFENSIVE_GREEDY_PLAYER: {
+        label: 'Defensive Greedy',
+        summary: 'Prioriza bloquear cartas e combos perigosos para o oponente.',
+    },
+    SHIKO_GREEDY_PLAYER: {
+        label: 'Shiko Greedy',
+        summary: 'Busca ativamente as quatro cartas de Shiko para vitoria especial.',
+    },
+    NANATAN_GREEDY_PLAYER: {
+        label: 'Nanatan Greedy',
+        summary: 'Foca em acumular sete faixas (tanzaku) para fechar Nanatan.',
+    },
+    SHIKO_NANATAN_GREEDY_PLAYER: {
+        label: 'Shiko-Nanatan Greedy',
+        summary: 'Combina prioridade de Shiko e Nanatan com pontuacao imediata.',
+    },
+    ADAPTIVE_GREEDY_PLAYER: {
+        label: 'Adaptive Greedy',
+        summary: 'Alterna entre ataque, combos e defesa conforme placar e fase do jogo.',
     },
     EXPECTI_MINIMAX_PLAYER: {
         label: 'Expectiminimax',
         summary: 'Avalia jogador, adversario e incerteza da compra.',
+    },
+    YAKU_EXPECTI_MINIMAX_PLAYER: {
+        label: 'Yaku Expectiminimax',
+        summary: 'Expectiminimax com heuristica de progresso de yakus e bloqueio.',
+    },
+    MCTS_PLAYER: {
+        label: 'MCTS',
+        summary: 'Simula cenarios de Monte Carlo para escolher a jogada mais promissora.',
+    },
+    IS_MCTS_PLAYER: {
+        label: 'IS-MCTS',
+        summary: 'MCTS com determinizacao de mao oculta do oponente e ordem do monte.',
     },
 };
 

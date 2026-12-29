@@ -234,8 +234,8 @@ export default function GameLayout({
     const [researchPanelDragging, setResearchPanelDragging] = useState(false);
     const researchPanelPointerRef = useRef(null);
 
-    const playerAiAlgorithmType = playerAvatar?.algorithmType || "RANDOM_PLAYER";
-    const aiAlgorithmType = matchSnapshot?.algorithmType || opponentAvatar?.algorithmType || "RANDOM_PLAYER";
+    const playerAiAlgorithmType = playerAvatar?.algorithmType || "GREEDY_PLAYER";
+    const aiAlgorithmType = matchSnapshot?.algorithmType || opponentAvatar?.algorithmType || "GREEDY_PLAYER";
     const playerLabel = observerMode ? playerAvatar?.name || "IA 1" : playerAvatar?.name || "Voce";
     const opponentLabel = observerMode ? opponentAvatar?.name || "IA 2" : matchSnapshot?.opponentName || opponentAvatar?.name || "CPU";
     const captureRequired = Boolean(gameState.captureRequired);
@@ -848,12 +848,14 @@ export default function GameLayout({
             try {
                 const actorAlgorithmType = actorIndex === 0 ? playerAiAlgorithmType : aiAlgorithmType;
                 const actorName = actorIndex === 0 ? playerAvatar?.name || "IA 1" : opponentLabel;
+                const otherActor = sourceState.players?.[actorIndex === 0 ? 1 : 0];
                 const decision = await decideAiMove({
                     algorithmType: actorAlgorithmType,
                     turnIndex: sourceState.turnIndex || 0,
                     hand: actor.hand.map(serializeCard),
                     tableCards: sourceState.tableCards.map(serializeCard),
                     capturedCards: actor.capturedCards.map(serializeCard),
+                    opponentCapturedCards: (otherActor?.capturedCards || []).map(serializeCard),
                     turnPhase,
                     gameMode: sourceState.gameMode || matchSnapshot?.gameMode || "ADVANCED",
                     captureRequired,

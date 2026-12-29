@@ -15,6 +15,11 @@ public final class AiRandom {
     private AiRandom() {
     }
 
+    public static Random current() {
+        Random random = SIMULATION_RANDOM.get();
+        return random == null ? ThreadLocalRandom.current() : random;
+    }
+
     public static int nextInt(int bound) {
         Random random = SIMULATION_RANDOM.get();
         return random == null ? ThreadLocalRandom.current().nextInt(bound) : random.nextInt(bound);

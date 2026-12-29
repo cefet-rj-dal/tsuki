@@ -5,10 +5,18 @@ import java.util.Locale;
 import java.util.Objects;
 
 public enum AiAlgorithmType {
-    EXPECTI_MINIMAX_PLAYER("ExpectiMinimaxPlayer", "MONTE_CARLO"),
     GREEDY_PLAYER("GreedyPlayer", "GREEDY"),
-    RANDOM_PLAYER("RandomPlayer", "RANDOM"),
-    MCTS_PLAYER("MCTSPlayer");
+    DEFENSIVE_GREEDY_PLAYER("DefensiveGreedyPlayer", "DEFENSIVE_GREEDY"),
+    SHIKO_GREEDY_PLAYER("ShikoGreedyPlayer", "SHIKO_GREEDY"),
+    NANATAN_GREEDY_PLAYER("NanatanGreedyPlayer", "NANATAN_GREEDY"),
+    SHIKO_NANATAN_GREEDY_PLAYER("ShikoNanatanGreedyPlayer", "SHIKO_NANATAN_GREEDY"),
+    ADAPTIVE_GREEDY_PLAYER("AdaptiveGreedyPlayer", "ADAPTIVE_GREEDY"),
+    EXPECTI_MINIMAX_PLAYER("ExpectiMinimaxPlayer", "MONTE_CARLO"),
+    YAKU_EXPECTI_MINIMAX_PLAYER("YakuExpectiMinimaxPlayer", "YAKU_EXPECTI_MINIMAX"),
+    MCTS_PLAYER("MCTSPlayer", "MctsPlayer"),
+    IS_MCTS_PLAYER("IsMctsPlayer", "IS_MCTS"),
+    // Mantido apenas para compatibilidade de leitura com partidas antigas no banco.
+    RANDOM_PLAYER("RandomPlayer", "RANDOM");
 
     private final String persistentValue;
     private final String[] aliases;

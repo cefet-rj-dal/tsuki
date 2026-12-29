@@ -18,17 +18,30 @@ const MODE_LABEL = {
 };
 
 const SIMULATION_ALGORITHMS = [
-    { value: "RANDOM_PLAYER", label: "Random" },
     { value: "GREEDY_PLAYER", label: "Greedy" },
+    { value: "DEFENSIVE_GREEDY_PLAYER", label: "Defensive Greedy" },
+    { value: "SHIKO_GREEDY_PLAYER", label: "Shiko Greedy" },
+    { value: "NANATAN_GREEDY_PLAYER", label: "Nanatan Greedy" },
+    { value: "SHIKO_NANATAN_GREEDY_PLAYER", label: "Shiko-Nanatan Greedy" },
+    { value: "ADAPTIVE_GREEDY_PLAYER", label: "Adaptive Greedy" },
     { value: "EXPECTI_MINIMAX_PLAYER", label: "Expectiminimax" },
+    { value: "YAKU_EXPECTI_MINIMAX_PLAYER", label: "Yaku Expectiminimax" },
     { value: "MCTS_PLAYER", label: "MCTS" },
+    { value: "IS_MCTS_PLAYER", label: "IS-MCTS" },
 ];
 
 const ALGORITHM_LABEL = {
-    RANDOM_PLAYER: "Random",
     GREEDY_PLAYER: "Greedy",
-    MCTS_PLAYER: "MCTS",
+    DEFENSIVE_GREEDY_PLAYER: "Defensive Greedy",
+    SHIKO_GREEDY_PLAYER: "Shiko Greedy",
+    NANATAN_GREEDY_PLAYER: "Nanatan Greedy",
+    SHIKO_NANATAN_GREEDY_PLAYER: "Shiko-Nanatan Greedy",
+    ADAPTIVE_GREEDY_PLAYER: "Adaptive Greedy",
     EXPECTI_MINIMAX_PLAYER: "Expectiminimax",
+    YAKU_EXPECTI_MINIMAX_PLAYER: "Yaku Expectiminimax",
+    MCTS_PLAYER: "MCTS",
+    IS_MCTS_PLAYER: "IS-MCTS",
+    RANDOM_PLAYER: "Random (legado)",
 };
 
 const TERMINATION_REASON_LABEL = {

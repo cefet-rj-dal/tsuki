@@ -388,6 +388,170 @@ public final class AiRuleEvaluator {
                 .collect(Collectors.groupingBy(AiCardDTO::month, Collectors.counting()));
     }
 
+    public static boolean isShikoCard(AiCardDTO card) {
+        return card != null && card.id() != null && SHIKO.contains(card.id().trim().toLowerCase());
+    }
+
+    public static boolean isNanatanCard(AiCardDTO card) {
+        return card != null && "tanzaku".equalsIgnoreCase(safeType(card.type()));
+    }
+
+    public static boolean isBogeyman(AiCardDTO card) {
+        return card != null && card.id() != null && BOGEYMAN_CARD_ID.equalsIgnoreCase(card.id().trim());
+    }
+
+    public static double yakuProgressAgainstOpponent(List<AiCardDTO> earned, List<AiCardDTO> opponentEarned) {
+        Set<String> ownedIds = cardIds(earned);
+        Set<String> oppIds = cardIds(opponentEarned);
+        double progress = 0.0;
+        progress += comboProgressAgainstOpponent(ownedIds, oppIds, SHIKO, 600, true);
+        progress += comboProgressAgainstOpponent(ownedIds, oppIds, MATSU_KIRIBOZU, 150, false);
+        progress += comboProgressAgainstOpponent(ownedIds, oppIds, OOZAN, 150, false);
+        progress += comboProgressAgainstOpponent(ownedIds, oppIds, TEPO, 100, false);
+        progress += comboProgressAgainstOpponent(ownedIds, oppIds, HANAMI_ZAKE, 100, false);
+        progress += comboProgressAgainstOpponent(ownedIds, oppIds, TSUKIMI_ZAKE, 100, false);
+        progress += comboProgressAgainstOpponent(ownedIds, oppIds, INO_SHIKA_CHO, 300, false);
+        progress += comboProgressAgainstOpponent(ownedIds, oppIds, AKATAN, 100, false);
+        progress += comboProgressAgainstOpponent(ownedIds, oppIds, AOTAN, 100, false);
+        progress += comboProgressAgainstOpponent(ownedIds, oppIds, COSAN, 150, false);
+
+        int myRibbons = countRibbonCards(earned);
+        int oppRibbons = countRibbonCards(opponentEarned);
+        if (myRibbons > 0 && (10 - oppRibbons) >= 7) {
+            if (myRibbons >= 7) {
+                progress += 600.0;
+            } else {
+                double ratio = myRibbons / 7.0;
+                progress += 600.0 * ratio * ratio * 0.55;
+                if (myRibbons == 6) {
+                    progress += 120.0;
+                }
+            }
+        }
+
+        Map<Integer, Long> myMonths = monthCounts(earned);
+        Map<Integer, Long> oppMonths = monthCounts(opponentEarned);
+        for (Map.Entry<Integer, Long> entry : myMonths.entrySet()) {
+            Integer month = entry.getKey();
+            if (!Objects.equals(month, NIZORO_MONTH) && !SCORING_FAMILY_MONTHS.contains(month)) {
+                continue;
+            }
+            if (oppMonths.getOrDefault(month, 0L) > 0L) {
+                continue;
+            }
+            long owned = entry.getValue();
+            double famScore = Objects.equals(month, NIZORO_MONTH) ? 200.0 : 50.0;
+            if (owned >= 4L) {
+                progress += famScore;
+            } else {
+                double ratio = owned / 4.0;
+                progress += famScore * ratio * ratio * 0.35;
+                if (owned == 3L) {
+                    progress += 35.0;
+                }
+            }
+        }
+        return progress;
+    }
+
+    private static double comboProgressAgainstOpponent(Set<String> ownedIds, Set<String> oppIds, Set<String> combo, int score, boolean special) {
+        long owned = combo.stream().filter(ownedIds::contains).count();
+        if (owned == 0) {
+            return 0.0;
+        }
+        long blocked = combo.stream().filter(oppIds::contains).count();
+        if (blocked > 0) {
+            return 0.0;
+        }
+        if (owned >= combo.size()) {
+            return score;
+        }
+        double ratio = (double) owned / combo.size();
+        double weight = special ? 0.55 : 0.35;
+        double value = score * ratio * ratio * weight;
+        if (owned == combo.size() - 1) {
+            value += special ? 120.0 : 35.0;
+        }
+        return value;
+    }
+
+    public static double opponentThreatValue(AiCardDTO card, List<AiCardDTO> oppEarned, List<AiCardDTO> myEarned) {
+        if (card == null) {
+            return 0.0;
+        }
+        List<AiCardDTO> safeOpp = oppEarned == null ? List.of() : oppEarned;
+        int beforeScore = capturedScore(safeOpp);
+        double beforeProgress = yakuProgressAgainstOpponent(safeOpp, myEarned);
+
+        List<AiCardDTO> withCard = new ArrayList<>(safeOpp.size() + 1);
+        withCard.addAll(safeOpp);
+        withCard.add(card);
+
+        int afterScore = capturedScore(withCard);
+        double afterProgress = yakuProgressAgainstOpponent(withCard, myEarned);
+
+        double threat = (afterScore - beforeScore) * 1.4 + (afterProgress - beforeProgress) * 1.2 + cardValue(card) * 0.8;
+        if (wouldCreateImmediateVictory(withCard) && !wouldCreateImmediateVictory(safeOpp)) {
+            threat += 1200.0;
+        }
+        if (isShikoCard(card)) {
+            threat += 55.0;
+        }
+        if (isNanatanCard(card)) {
+            threat += 35.0;
+        }
+        if (isBogeyman(card)) {
+            threat += 65.0;
+        }
+        long oppFamilyCount = card.month() == null ? 0L : monthCounts(safeOpp).getOrDefault(card.month(), 0L);
+        if (oppFamilyCount >= 2L) {
+            threat += oppFamilyCount * 22.0;
+        }
+        return threat;
+    }
+
+    public static double discardRiskAgainstOpponent(AiCardDTO card, List<AiCardDTO> myEarned, List<AiCardDTO> oppEarned) {
+        if (card == null) {
+            return 0.0;
+        }
+        double risk = cardValue(card) * 2.5;
+        if (isShikoCard(card)) {
+            risk += 60.0;
+        }
+        if (isNanatanCard(card)) {
+            risk += 30.0;
+        }
+        if (isBogeyman(card)) {
+            risk += 85.0;
+        }
+        long myFamilyCount = card.month() == null ? 0L : monthCounts(myEarned).getOrDefault(card.month(), 0L);
+        if (myFamilyCount >= 2L) {
+            risk += myFamilyCount * 15.0;
+        }
+        risk += opponentThreatValue(card, oppEarned, myEarned) * 0.65;
+        return risk;
+    }
+
+    public static boolean isOpponentThreateningSpecial(List<AiCardDTO> oppEarned) {
+        if (oppEarned == null || oppEarned.isEmpty()) {
+            return false;
+        }
+        long shikoCount = oppEarned.stream().filter(AiRuleEvaluator::isShikoCard).count();
+        long nanatanCount = oppEarned.stream().filter(AiRuleEvaluator::isNanatanCard).count();
+        return shikoCount >= 2 || nanatanCount >= 4;
+    }
+
+    public static List<AiCardDTO> invisibleCards(List<AiCardDTO> myHand, List<AiCardDTO> myEarned, List<AiCardDTO> oppEarned, List<AiCardDTO> tableCards) {
+        Set<String> visible = new HashSet<>();
+        visible.addAll(cardIds(myHand));
+        visible.addAll(cardIds(myEarned));
+        visible.addAll(cardIds(oppEarned));
+        visible.addAll(cardIds(tableCards));
+        return AiCardCatalog.allCards().stream()
+                .filter(card -> !visible.contains(card.id()))
+                .toList();
+    }
+
     private static String safeType(String type) {
         return type == null ? "" : type.trim().toLowerCase();
     }

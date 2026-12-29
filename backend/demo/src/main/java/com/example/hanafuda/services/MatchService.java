@@ -401,10 +401,17 @@ public class MatchService {
 
     private String defaultOpponentName(AiAlgorithmType algorithmType) {
         return switch (algorithmType) {
-            case EXPECTI_MINIMAX_PLAYER -> "Bot Expecti";
             case GREEDY_PLAYER -> "Bot Greedy";
-            case RANDOM_PLAYER -> "Bot Random";
+            case DEFENSIVE_GREEDY_PLAYER -> "Bot Defensive Greedy";
+            case SHIKO_GREEDY_PLAYER -> "Bot Shiko Greedy";
+            case NANATAN_GREEDY_PLAYER -> "Bot Nanatan Greedy";
+            case SHIKO_NANATAN_GREEDY_PLAYER -> "Bot Shiko-Nanatan Greedy";
+            case ADAPTIVE_GREEDY_PLAYER -> "Bot Adaptive Greedy";
+            case EXPECTI_MINIMAX_PLAYER -> "Bot Expecti";
+            case YAKU_EXPECTI_MINIMAX_PLAYER -> "Bot Yaku Expecti";
             case MCTS_PLAYER -> "Bot MCTS";
+            case IS_MCTS_PLAYER -> "Bot IS-MCTS";
+            case RANDOM_PLAYER -> "Bot Random";
         };
     }
 

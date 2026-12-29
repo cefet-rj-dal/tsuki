@@ -563,10 +563,17 @@ public class AiSimulationService {
 
     private String defaultOpponentName(AiAlgorithmType algorithmType) {
         return switch (algorithmType) {
-            case EXPECTI_MINIMAX_PLAYER -> "Sim Expecti";
             case GREEDY_PLAYER -> "Sim Greedy";
-            case RANDOM_PLAYER -> "Sim Random";
+            case DEFENSIVE_GREEDY_PLAYER -> "Sim Defensive Greedy";
+            case SHIKO_GREEDY_PLAYER -> "Sim Shiko Greedy";
+            case NANATAN_GREEDY_PLAYER -> "Sim Nanatan Greedy";
+            case SHIKO_NANATAN_GREEDY_PLAYER -> "Sim Shiko-Nanatan Greedy";
+            case ADAPTIVE_GREEDY_PLAYER -> "Sim Adaptive Greedy";
+            case EXPECTI_MINIMAX_PLAYER -> "Sim Expecti";
+            case YAKU_EXPECTI_MINIMAX_PLAYER -> "Sim Yaku Expecti";
             case MCTS_PLAYER -> "Sim MCTS";
+            case IS_MCTS_PLAYER -> "Sim IS-MCTS";
+            case RANDOM_PLAYER -> "Sim Random";
         };
     }
 
