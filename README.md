@@ -21,4 +21,4 @@ Desenvolvido no âmbito do TCC de Ana Carolina Sá Coelho da Silva (CEFET/RJ —
 
 ## Deploy no servidor Albali
 
-Consulte [deploy/albali/GUIA-DEPLOY.md](deploy/albali/GUIA-DEPLOY.md).
+Consulte [DEPLOY-ALBALI.md](DEPLOY-ALBALI.md) (operação, atualização de versões e prompt de continuação) e [deploy/albali/GUIA-DEPLOY.md](deploy/albali/GUIA-DEPLOY.md).
