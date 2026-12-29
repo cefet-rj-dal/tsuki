@@ -135,37 +135,90 @@ public class MatchController {
         return ResponseEntity.ok(matchService.getDrawnMatches(userId));
     }
 
+    private boolean canAccessMatch(Integer matchId, User currentUser) {
+        if (currentUser == null) {
+            return false;
+        }
+        return isAdmin(currentUser) || matchService.isMatchOwner(matchId, currentUser.getUserId());
+    }
+
     @PostMapping("/{matchId}/move")
     public ResponseEntity<GameStateDTO> playMove(
             @PathVariable Integer matchId,
-            @RequestBody Move move) {
+            @RequestBody Move move,
+            @AuthenticationPrincipal User currentUser) {
+        if (currentUser == null) {
+            return ResponseEntity.status(401).build();
+        }
+        if (!canAccessMatch(matchId, currentUser)) {
+            return ResponseEntity.status(403).build();
+        }
         return ResponseEntity.ok(matchService.playMove(matchId, move));
     }
 
     @GetMapping("/{matchId}/state")
-    public ResponseEntity<GameStateDTO> getMatchState(@PathVariable Integer matchId) {
+    public ResponseEntity<GameStateDTO> getMatchState(
+            @PathVariable Integer matchId,
+            @AuthenticationPrincipal User currentUser) {
+        if (currentUser == null) {
+            return ResponseEntity.status(401).build();
+        }
+        if (!canAccessMatch(matchId, currentUser)) {
+            return ResponseEntity.status(403).build();
+        }
         return ResponseEntity.ok(matchService.getMatchState(matchId));
     }
 
     @PostMapping("/{matchId}/state")
     public ResponseEntity<GameStateDTO> syncMatchState(
             @PathVariable Integer matchId,
-            @RequestBody GameStateDTO state) {
+            @RequestBody GameStateDTO state,
+            @AuthenticationPrincipal User currentUser) {
+        if (currentUser == null) {
+            return ResponseEntity.status(401).build();
+        }
+        if (!canAccessMatch(matchId, currentUser)) {
+            return ResponseEntity.status(403).build();
+        }
         return ResponseEntity.ok(matchService.syncMatchState(matchId, state));
     }
 
     @GetMapping("/{matchId}/ai-state")
-    public ResponseEntity<AiGameStateDTO> getAiState(@PathVariable Integer matchId) {
+    public ResponseEntity<AiGameStateDTO> getAiState(
+            @PathVariable Integer matchId,
+            @AuthenticationPrincipal User currentUser) {
+        if (currentUser == null) {
+            return ResponseEntity.status(401).build();
+        }
+        if (!canAccessMatch(matchId, currentUser)) {
+            return ResponseEntity.status(403).build();
+        }
         return ResponseEntity.ok(matchService.getAiGameState(matchId));
     }
 
     @PostMapping("/{matchId}/ai/decide")
-    public ResponseEntity<AiMoveDecision> decideAiMove(@PathVariable Integer matchId) {
+    public ResponseEntity<AiMoveDecision> decideAiMove(
+            @PathVariable Integer matchId,
+            @AuthenticationPrincipal User currentUser) {
+        if (currentUser == null) {
+            return ResponseEntity.status(401).build();
+        }
+        if (!canAccessMatch(matchId, currentUser)) {
+            return ResponseEntity.status(403).build();
+        }
         return ResponseEntity.ok(matchService.decideAiMove(matchId));
     }
 
     @PostMapping("/{matchId}/finish")
-    public ResponseEntity<MatchResponseDTO> finishMatch(@PathVariable Integer matchId) {
+    public ResponseEntity<MatchResponseDTO> finishMatch(
+            @PathVariable Integer matchId,
+            @AuthenticationPrincipal User currentUser) {
+        if (currentUser == null) {
+            return ResponseEntity.status(401).build();
+        }
+        if (!canAccessMatch(matchId, currentUser)) {
+            return ResponseEntity.status(403).build();
+        }
         return ResponseEntity.ok(matchService.finishMatch(matchId));
     }
 }

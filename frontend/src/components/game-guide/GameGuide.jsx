@@ -43,7 +43,7 @@ export default function GameGuide() {
             </div>}
             <DialogContent dividers className="game-guide-content">
                 {tab === 0 ? <div role="tabpanel" id="guide-panel-0" aria-labelledby="guide-tab-0">
-                    <p>Combine cartas da mesma família para capturá-las. Cada carta capturada vale os pontos indicados abaixo.</p>
+                    <p>Combine cartas da mesma família para capturá-las. O Bicho-Papão (Novembro · Hikari) pode capturar qualquer carta com valor (10 ou 50 pts) da mesa; se estiver na mesa, só pode ser pego da mão por carta de Novembro, ou do monte por qualquer carta de valor.</p>
                     <div className="guide-section-grid">{months.map((month, index) => visibleCards.some(card => card.month === index + 1) && <section className="guide-section" key={month}>
                         <h3>{month} · {FAMILY_NAMES[index + 1]}</h3>
                         <div className="guide-cards">{visibleCards.filter(card => card.month === index + 1).map(card => <GuideCard key={card.id} card={card} />)}</div>
@@ -51,7 +51,7 @@ export default function GameGuide() {
                     {!visibleCards.length && <p className="guide-empty">Esta família não tem cartas dessa categoria. Escolha outra categoria ou limpe os filtros.</p>}
                 </div> : <div role="tabpanel" id="guide-panel-1" aria-labelledby="guide-tab-1">
                     <p>Os pontos dos combos são somados aos pontos das cartas. Uma mesma carta pode participar de mais de um combo.</p>
-                    <div className="guide-section-grid guide-yaku-grid"><section className="guide-section"><h3>Família completa · 50 pts</h3><p>Capture as quatro cartas de uma mesma família. Para Yanagi (novembro), o bônus é de 200 pontos e se chama Nizoro Yanagi.</p></section>
+                    <div className="guide-section-grid guide-yaku-grid"><section className="guide-section"><h3>Família completa · 50 pts</h3><p>Capture as 4 cartas de uma das 7 famílias pontuáveis: Matsu (Jan), Ume (Fev), Sakura (Mar), Fuji (Abr), Susuki (Ago), Momiji (Out) ou Kiri (Dez). Para Yanagi (Nov), o bônus é de 200 pontos e se chama Nizoro Yanagi. Maio, Junho, Julho e Setembro não concedem bônus de família.</p></section>
                     <section className="guide-section"><h3>Nanatan · {nanatanPoints} pts</h3><p>Capture pelo menos sete cartas da categoria Tanzaku (faixas). Encerra a partida automaticamente.</p><div className="guide-cards">{ribbons.map(card => <GuideCard key={card.id} card={card} />)}</div></section>
                     {YAKU_GUIDE.map(({ name, cardIds }) => {
                         const cards = cardIds.map(id => cardCatalog.find(card => card.id === id));

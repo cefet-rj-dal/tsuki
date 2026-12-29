@@ -13,7 +13,11 @@ import {
 } from "../utils/gameData";
 import { computeKoiKoiScore, getSpecialVictoryYaku } from "../utils/scoring";
 import {
+    canMatchFromDeck,
+    canMatchFromHand,
     fallbackMove,
+    findBestMatchingCard,
+    findMatchingCards,
     getActorLabel,
     hasCardsInHands,
     resolveDrawMove,
@@ -134,31 +138,6 @@ function buildTurnGuide({ observerMode, currentTurn, turnPhase, pendingDrawnCard
     };
 }
 
-function shouldAiCaptureDrawnCard(drawnCard, tableCards) {
-    if (!drawnCard) {
-        return false;
-    }
-
-    const typeScore = {
-        hikari: 5,
-        tane: 3,
-        tanzaku: 2,
-        kasu: 1,
-    }[String(drawnCard.type || "").toLowerCase()] || 0;
-
-    const tagBonus = Array.isArray(drawnCard.tags)
-        ? drawnCard.tags.reduce((total, tag) => {
-            if (tag === "rain" || tag === "blue_tanzaku") return total + 3;
-            if (tag === "red_poetry") return total + 2;
-            if (tag === "moon" || tag === "sake_cup" || tag === "curtain") return total + 2;
-            return total;
-        }, 0)
-        : 0;
-
-    const matchCount = Array.isArray(tableCards) ? tableCards.filter((tableCard) => tableCard?.month === drawnCard.month).length : 0;
-    return (typeScore + tagBonus + matchCount) >= 5;
-}
-
 function withComputedScores(state) {
     const players = Array.isArray(state?.players) ? state.players : [];
     const player = players[0] || { capturedCards: [] };
@@ -266,7 +245,7 @@ export default function GameLayout({
     const pendingDrawnCard = gameState.pendingDrawnCard || null;
     const pendingMatches = useMemo(
         () => (pendingDrawnCard
-            ? gameState.tableCards.filter((tableCard) => tableCard.month === pendingDrawnCard.month)
+            ? findMatchingCards(gameState.tableCards, pendingDrawnCard, "DRAW")
             : []),
         [gameState.tableCards, pendingDrawnCard]
     );
@@ -530,8 +509,7 @@ export default function GameLayout({
 
             setSelectedCard(card);
             setMatchingCards(
-                gameState.tableCards
-                    .filter((tableCard) => tableCard.month === card.month)
+                findMatchingCards(gameState.tableCards, card, "HAND")
                     .map((tableCard) => tableCard.id)
             );
         },
@@ -551,8 +529,7 @@ export default function GameLayout({
             if (turnPhase === "PLAY") {
                 setSelectedCard(card);
                 setMatchingCards(
-                    gameState.tableCards
-                        .filter((tableCard) => tableCard.month === card.month)
+                    findMatchingCards(gameState.tableCards, card, "HAND")
                         .map((tableCard) => tableCard.id)
                 );
             } else {
@@ -579,8 +556,8 @@ export default function GameLayout({
             return false;
         }
 
-        return true;
-    }, [selectedCard]);
+        return findMatchingCards(gameState.tableCards, selectedCard, "HAND").length === 0;
+    }, [gameState.tableCards, selectedCard]);
 
     const handleTableDragOver = useCallback(
         (event) => {
@@ -591,6 +568,9 @@ export default function GameLayout({
             }
 
             if (isPendingResolve) {
+                if (pendingMatches.length > 0) {
+                    return;
+                }
                 event.preventDefault();
                 event.dataTransfer.dropEffect = "move";
                 return;
@@ -616,7 +596,7 @@ export default function GameLayout({
             }
 
             if (turnPhase === "RESOLVE_DRAW") {
-                if (!pendingDrawnCard) {
+                if (!pendingDrawnCard || pendingMatches.length > 0) {
                     clearDragState();
                     return;
                 }
@@ -647,7 +627,7 @@ export default function GameLayout({
             clearDragState();
             persistState(nextState);
         },
-        [aiBusy, canDropSelectedCard, clearDragState, currentTurn, gameState, gameStatus, observerMode, pendingDrawnCard, persistState, selectedCard, turnPhase]
+        [aiBusy, canDropSelectedCard, clearDragState, currentTurn, gameState, gameStatus, observerMode, pendingDrawnCard, pendingMatches.length, persistState, selectedCard, turnPhase]
     );
 
     const handleTableCardDragOver = useCallback(
@@ -685,7 +665,7 @@ export default function GameLayout({
             }
 
             if (turnPhase === "RESOLVE_DRAW") {
-                if (!pendingDrawnCard || tableCard.month !== pendingDrawnCard.month) {
+                if (!pendingDrawnCard || !canMatchFromDeck(pendingDrawnCard, tableCard)) {
                     clearDragState();
                     return;
                 }
@@ -696,7 +676,7 @@ export default function GameLayout({
                 return;
             }
 
-            if (turnPhase !== "PLAY" || !selectedCard || tableCard.month !== selectedCard.month) {
+            if (turnPhase !== "PLAY" || !selectedCard || !canMatchFromHand(selectedCard, tableCard)) {
                 clearDragState();
                 return;
             }
@@ -721,7 +701,7 @@ export default function GameLayout({
             }
 
             if (turnPhase === "RESOLVE_DRAW") {
-                if (!pendingDrawnCard || tableCard.month !== pendingDrawnCard.month) {
+                if (!pendingDrawnCard || !canMatchFromDeck(pendingDrawnCard, tableCard)) {
                     return;
                 }
 
@@ -731,7 +711,7 @@ export default function GameLayout({
                 return;
             }
 
-            if (turnPhase !== "PLAY" || !selectedCard || tableCard.month !== selectedCard.month) {
+            if (turnPhase !== "PLAY" || !selectedCard || !canMatchFromHand(selectedCard, tableCard)) {
                 return;
             }
 
@@ -753,7 +733,7 @@ export default function GameLayout({
         }
 
         if (turnPhase === "RESOLVE_DRAW") {
-            if (!pendingDrawnCard) {
+            if (!pendingDrawnCard || pendingMatches.length > 0) {
                 return;
             }
 
@@ -763,7 +743,7 @@ export default function GameLayout({
             return;
         }
 
-        if (turnPhase !== "PLAY" || !selectedCard) {
+        if (turnPhase !== "PLAY" || !selectedCard || matchingCards.length > 0) {
             return;
         }
 
@@ -775,10 +755,10 @@ export default function GameLayout({
         setSelectedCard(null);
         setMatchingCards([]);
         persistState(nextState);
-    }, [aiBusy, clearDragState, currentTurn, gameState, gameStatus, observerMode, pendingDrawnCard, persistState, selectedCard, turnPhase]);
+    }, [aiBusy, clearDragState, currentTurn, gameState, gameStatus, matchingCards.length, observerMode, pendingDrawnCard, pendingMatches.length, persistState, selectedCard, turnPhase]);
 
     const handleDiscardSelectedCard = useCallback(() => {
-        if (gameStatus !== "IN_PROGRESS" || observerMode || currentTurn !== "PLAYER" || aiBusy || turnPhase !== "PLAY" || !selectedCard) {
+        if (gameStatus !== "IN_PROGRESS" || observerMode || currentTurn !== "PLAYER" || aiBusy || turnPhase !== "PLAY" || !selectedCard || matchingCards.length > 0) {
             return;
         }
 
@@ -790,17 +770,17 @@ export default function GameLayout({
         setSelectedCard(null);
         setMatchingCards([]);
         persistState(nextState);
-    }, [aiBusy, currentTurn, gameState, gameStatus, observerMode, persistState, selectedCard, turnPhase]);
+    }, [aiBusy, currentTurn, gameState, gameStatus, matchingCards.length, observerMode, persistState, selectedCard, turnPhase]);
 
     const handleDiscardPendingDraw = useCallback(() => {
-        if (gameStatus !== "IN_PROGRESS" || observerMode || currentTurn !== "PLAYER" || aiBusy || turnPhase !== "RESOLVE_DRAW" || !pendingDrawnCard) {
+        if (gameStatus !== "IN_PROGRESS" || observerMode || currentTurn !== "PLAYER" || aiBusy || turnPhase !== "RESOLVE_DRAW" || !pendingDrawnCard || pendingMatches.length > 0) {
             return;
         }
 
         const nextState = resolvePendingDrawToTable(gameState, 0);
         clearDragState();
         persistState(nextState);
-    }, [aiBusy, clearDragState, currentTurn, gameState, gameStatus, observerMode, pendingDrawnCard, persistState, turnPhase]);
+    }, [aiBusy, clearDragState, currentTurn, gameState, gameStatus, observerMode, pendingDrawnCard, pendingMatches.length, persistState, turnPhase]);
 
     const handleCardDragEnd = useCallback(() => {
         clearDragState();
@@ -981,16 +961,17 @@ export default function GameLayout({
                 };
 
                 const pendingDrawResolution = resolveDrawMove(afterPlay, actorIndex, { autoResolve: false });
-                const shouldCaptureDraw = pendingDrawResolution.turnPhase === "RESOLVE_DRAW"
-                    && shouldAiCaptureDrawnCard(drawnCard, pendingDrawResolution.tableCards);
+                const bestDrawTarget = pendingDrawResolution.turnPhase === "RESOLVE_DRAW"
+                    ? findBestMatchingCard(pendingDrawResolution.tableCards, drawnCard, "DRAW")
+                    : null;
 
                 const afterDraw = pendingDrawResolution.turnPhase === "RESOLVE_DRAW"
                     ? (
-                        shouldCaptureDraw && pendingDrawResolution.tableCards?.some((card) => card.month === drawnCard?.month)
+                        bestDrawTarget
                             ? resolvePendingDrawCapture(
                                 pendingDrawResolution,
                                 actorIndex,
-                                pendingDrawResolution.tableCards.find((card) => card.month === drawnCard?.month)
+                                bestDrawTarget
                             )
                             : resolvePendingDrawToTable(pendingDrawResolution, actorIndex)
                     )
@@ -1096,6 +1077,9 @@ export default function GameLayout({
                                 draggable={canDragCards}
                                 isDragging={draggingCardId === pendingDrawnCard.id}
                                 onClick={() => {
+                                    if (pendingMatches.length > 0) {
+                                        return;
+                                    }
                                     const nextState = resolvePendingDrawToTable(gameState, 0);
                                     clearDragState();
                                     persistState(nextState);
@@ -1251,7 +1235,7 @@ export default function GameLayout({
                         </button>
                     )}
                     <div className="player-action-bar" aria-label="Acoes da carta selecionada">
-                        {turnPhase === "PLAY" && selectedCard ? (
+                        {turnPhase === "PLAY" && selectedCard && matchingCards.length === 0 ? (
                             <button
                                 type="button"
                                 className="player-action-button secondary"
@@ -1260,7 +1244,7 @@ export default function GameLayout({
                                 Descartar na mesa
                             </button>
                         ) : null}
-                        {turnPhase === "RESOLVE_DRAW" && pendingDrawnCard ? (
+                        {turnPhase === "RESOLVE_DRAW" && pendingDrawnCard && pendingMatches.length === 0 ? (
                             <button
                                 type="button"
                                 className="player-action-button secondary"

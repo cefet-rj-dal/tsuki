@@ -43,7 +43,7 @@ public final class AiMovePlanner {
             }
 
             List<AiCardDTO> matches = safeTable.stream()
-                    .filter(tableCard -> tableCard != null && Objects.equals(handCard.month(), tableCard.month()))
+                    .filter(tableCard -> AiRuleEvaluator.canMatchFromHand(handCard, tableCard))
                     .toList();
 
             if (matches.isEmpty()) {
@@ -69,8 +69,8 @@ public final class AiMovePlanner {
             return moves;
         }
 
-        // With an optional capture, each non-capture action appears exactly once.
-        for (AiCardDTO handCard : hand) {
+        // Only cards without any valid capture on the table may be discarded.
+        for (AiCardDTO handCard : unmatchedCards) {
             if (handCard == null) {
                 continue;
             }
@@ -253,7 +253,7 @@ public final class AiMovePlanner {
             }
 
             int matchedValue = tableCards.stream()
-                    .filter(card -> card != null && Objects.equals(card.month(), handCard.month()))
+                    .filter(card -> AiRuleEvaluator.canMatchFromHand(handCard, card))
                     .mapToInt(AiMovePlanner::cardValue)
                     .max()
                     .orElse(0);
@@ -280,7 +280,7 @@ public final class AiMovePlanner {
             }
 
             boolean hasMatch = tableCards != null && tableCards.stream()
-                    .anyMatch(card -> card != null && Objects.equals(card.month(), handCard.month()));
+                    .anyMatch(card -> AiRuleEvaluator.canMatchFromHand(handCard, card));
 
             if (hasMatch) {
                 captureCount++;

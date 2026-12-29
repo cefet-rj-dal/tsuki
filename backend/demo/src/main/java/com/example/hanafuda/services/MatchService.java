@@ -21,6 +21,7 @@ import com.example.hanafuda.game.ai.AiCardCatalog;
 import com.example.hanafuda.game.ai.AiGameStateView;
 import com.example.hanafuda.game.ai.AiMoveContext;
 import com.example.hanafuda.game.ai.AiMoveDecision;
+import com.example.hanafuda.game.ai.AiRuleEvaluator;
 import com.example.hanafuda.game.ai.AiStrategyRegistry;
 import com.example.hanafuda.game.utils.GameStateUtils;
 import com.example.hanafuda.services.utils.MatchMapper;
@@ -35,6 +36,7 @@ import java.util.Objects;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import jakarta.transaction.Transactional;
 import java.time.LocalDateTime;
 
@@ -95,8 +97,12 @@ public class MatchService {
     private static final List<String> HANAMI_IPAI = List.of("mar-ko", "sep-tane");
     private static final List<String> TSUKIMI_IPAI = List.of("aug-ko", "sep-tane");
     private static final List<String> INO_SHIKA_CHO = List.of("jun-tane", "jul-tane", "oct-tane");
-    private static final List<String> ACATAN = List.of("jan-tan", "feb-tan", "mar-tan");
+    private static final List<String> ACATAN = List.of("apr-tan", "may-tan", "jul-tan");
     private static final List<String> AOTAN = List.of("jun-tan", "sep-tan", "oct-tan");
+    private static final List<String> COSAN = List.of("jan-tan", "feb-tan", "mar-tan");
+
+    private final Map<UUID, String> lastOyaByUser = new ConcurrentHashMap<>();
+    private final Random oyaRandom = new Random();
 
     private final MatchRepository matchRepository; 
     private final UserRepository userRepository;
@@ -137,6 +143,7 @@ public class MatchService {
         }
 
         InitialDeal initialDeal = createInitialDeal(balancedDeals);
+        String startingTurn = balancedDeals == null ? "PLAYER" : determineOya(userId);
 
         GameState state = GameState.builder()
                 .userHand(initialDeal.userHand())
@@ -146,7 +153,7 @@ public class MatchService {
                 .userCapturedCards(List.of())
                 .opponentCapturedCards(List.of())
                 .moves(List.of())
-                .currentTurn("PLAYER")
+                .currentTurn(startingTurn)
                 .turnPhase("PLAY")
                 .gameMode(opponent.getAlgorithmType() == null ? "ADVANCED" : "ADVANCED")
                 .captureRequired(Boolean.FALSE)
@@ -250,6 +257,15 @@ public class MatchService {
         matchRepository.save(match);
 
         return MatchMapper.toDTO(state);
+    }
+
+    public boolean isMatchOwner(Integer matchId, UUID userId) {
+        if (matchId == null || userId == null) {
+            return false;
+        }
+        return matchRepository.findById(matchId)
+                .map(match -> match.getPlayer() != null && userId.equals(match.getPlayer().getUserId()))
+                .orElse(false);
     }
 
     // obter partida pelo ID
@@ -392,11 +408,20 @@ public class MatchService {
         };
     }
 
+    private String determineOya(UUID userId) {
+        return lastOyaByUser.compute(userId, (key, previous) -> {
+            if (previous == null) {
+                return oyaRandom.nextBoolean() ? "PLAYER" : "CPU";
+            }
+            return "PLAYER".equals(previous) ? "CPU" : "PLAYER";
+        });
+    }
+
     private InitialDeal createInitialDeal(Boolean balancedDeals) {
         if (balancedDeals == null) {
             return new InitialDeal(FIXED_USER_HAND, FIXED_OPPONENT_HAND, FIXED_TABLE_CARDS, FIXED_DRAW_PILE);
         }
-        return Boolean.TRUE.equals(balancedDeals) ? createBalancedDeal() : createRandomDeal(new Random());
+        return Boolean.TRUE.equals(balancedDeals) ? createBalancedDeal() : createValidRandomDeal(new Random());
     }
 
     private InitialDeal createBalancedDeal() {
@@ -406,6 +431,9 @@ public class MatchService {
 
         for (int attempt = 0; attempt < BALANCED_DEAL_ATTEMPTS; attempt++) {
             InitialDeal candidate = createRandomDeal(random);
+            if (hasThreeOfSameFamily(candidate.tableCards())) {
+                continue;
+            }
             int diff = dealBalanceDiff(candidate);
             if (diff < bestDiff) {
                 bestDiff = diff;
@@ -416,7 +444,26 @@ public class MatchService {
             }
         }
 
-        return bestDeal == null ? createRandomDeal(random) : bestDeal;
+        return bestDeal == null ? createValidRandomDeal(random) : bestDeal;
+    }
+
+    private InitialDeal createValidRandomDeal(Random random) {
+        InitialDeal candidate = createRandomDeal(random);
+        for (int attempt = 1; attempt < 200 && hasThreeOfSameFamily(candidate.tableCards()); attempt++) {
+            candidate = createRandomDeal(random);
+        }
+        return candidate;
+    }
+
+    private boolean hasThreeOfSameFamily(List<String> tableCards) {
+        Map<Integer, Integer> counts = new HashMap<>();
+        for (String card : tableCards == null ? List.<String>of() : tableCards) {
+            Integer month = AiCardCatalog.monthFromId(card);
+            if (month != null && counts.merge(month, 1, Integer::sum) >= 3) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private InitialDeal createRandomDeal(Random random) {
@@ -451,9 +498,6 @@ public class MatchService {
             if (!matches.isEmpty()) {
                 int bestTableValue = matches.stream().mapToInt(this::cardValue).max().orElse(0);
                 score += 18 + cardValue(card) + bestTableValue;
-                if (matches.size() == 3) {
-                    score += 20;
-                }
             }
         }
         return score;
@@ -476,12 +520,13 @@ public class MatchService {
         score += comboProgress(ids, SHIKO, 26);
         score += comboProgress(ids, MATSU_KIRIBOZU, 16);
         score += comboProgress(ids, UME_MATSU_SAKURA, 15);
-        score += comboProgress(ids, TEPO, 20);
+        score += comboProgress(ids, TEPO, 16);
         score += comboProgress(ids, HANAMI_IPAI, 12);
         score += comboProgress(ids, TSUKIMI_IPAI, 12);
         score += comboProgress(ids, INO_SHIKA_CHO, 20);
         score += comboProgress(ids, ACATAN, 14);
         score += comboProgress(ids, AOTAN, 14);
+        score += comboProgress(ids, COSAN, 15);
         long ribbonCount = ids.stream().filter(card -> "tanzaku".equals(AiCardCatalog.typeFromId(card))).count();
         score += (int) ribbonCount * 8;
         return score;
@@ -510,14 +555,7 @@ public class MatchService {
     }
 
     private int cardValue(String cardId) {
-        String type = AiCardCatalog.typeFromId(cardId);
-        if ("hikari".equals(type)) {
-            return 50;
-        }
-        if ("tane".equals(type) || "tanzaku".equals(type)) {
-            return 10;
-        }
-        return 0;
+        return AiRuleEvaluator.cardValue(cardId);
     }
 
     // finalizar partida

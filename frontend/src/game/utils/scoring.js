@@ -1,11 +1,23 @@
+export const BOGEYMAN_CARD_ID = "nov-ko";
+export const FIFTY_POINT_CARD_IDS = new Set([
+    "jan-ko",
+    "feb-tane",
+    "mar-ko",
+    "aug-ko",
+    "nov-ko",
+    "dec-ko",
+]);
+export const SCORING_FAMILY_MONTHS = new Set([1, 2, 3, 4, 8, 10, 12]);
+export const NIZORO_MONTH = 11;
+
 const SHIKO = ["jan-ko", "mar-ko", "aug-ko", "dec-ko"];
 const MATSU_KIRIBOZU = ["jan-ko", "aug-ko", "dec-ko"];
-const UME_MATSU_SAKURA = ["jan-ko", "feb-tane", "mar-ko"];
+const OOZAN = ["jan-ko", "feb-tane", "mar-ko"];
 const TEPO = ["mar-ko", "aug-ko", "sep-tane"];
 const HANAMI_IPAI = ["mar-ko", "sep-tane"];
 const TSUKIMI_IPAI = ["aug-ko", "sep-tane"];
 const INO_SHIKA_CHO = ["jun-tane", "jul-tane", "oct-tane"];
-const ACATAN = ["jan-tan", "feb-tan", "mar-tan"];
+const ACATAN = ["apr-tan", "may-tan", "jul-tan"];
 const AOTAN = ["jun-tan", "sep-tan", "oct-tan"];
 const COSAN = ["jan-tan", "feb-tan", "mar-tan"];
 export const FAMILY_NAMES = {
@@ -23,12 +35,12 @@ export const FAMILY_NAMES = {
     12: "Kiri",
 };
 
-// Os mesmos conjuntos usados pelo c?lculo alimentam a consulta durante a partida.
+// Os mesmos conjuntos usados pelo cálculo alimentam a consulta durante a partida.
 export const YAKU_GUIDE = [
     { name: "Shiko", cardIds: SHIKO },
     { name: "Matsu-Kiri-Bozu", cardIds: MATSU_KIRIBOZU },
     { name: "Ino-Shika-Cho", cardIds: INO_SHIKA_CHO },
-    { name: "Ume+Matsu+Sakura", cardIds: UME_MATSU_SAKURA },
+    { name: "Oozan", cardIds: OOZAN },
     { name: "Tepo", cardIds: TEPO },
     { name: "Hanami I-Pai", cardIds: HANAMI_IPAI },
     { name: "Tsukimi I-Pai", cardIds: TSUKIMI_IPAI },
@@ -46,7 +58,7 @@ export function cardValue(card) {
         return 0;
     }
 
-    if (card.type === "hikari") {
+    if (card.type === "hikari" || FIFTY_POINT_CARD_IDS.has(card.id)) {
         return 50;
     }
 
@@ -76,7 +88,10 @@ export function computeKoiKoiScore(capturedCards = []) {
 
     for (const [month, count] of monthCounts.entries()) {
         if (count >= 4) {
-            const isNizoro = month === 11;
+            const isNizoro = month === NIZORO_MONTH;
+            if (!isNizoro && !SCORING_FAMILY_MONTHS.has(month)) {
+                continue;
+            }
             const points = isNizoro ? 200 : 50;
             const familyName = FAMILY_NAMES[month] || `Mes ${month}`;
             const familyCardIds = safeCards
@@ -110,14 +125,14 @@ export function computeKoiKoiScore(capturedCards = []) {
         score += 300;
     }
 
-    if (hasAll(ids, UME_MATSU_SAKURA)) {
-        addYaku(yakuDetails, "Ume+Matsu+Sakura", 150, UME_MATSU_SAKURA);
+    if (hasAll(ids, OOZAN)) {
+        addYaku(yakuDetails, "Oozan", 150, OOZAN);
         score += 150;
     }
 
     if (hasAll(ids, TEPO)) {
-        addYaku(yakuDetails, "Tepo", 300, TEPO);
-        score += 300;
+        addYaku(yakuDetails, "Tepo", 100, TEPO);
+        score += 100;
     }
 
     if (hasAll(ids, HANAMI_IPAI)) {

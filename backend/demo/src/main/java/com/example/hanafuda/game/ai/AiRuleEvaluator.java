@@ -13,14 +13,20 @@ import com.example.hanafuda.domain.dto.AiCardDTO;
 
 public final class AiRuleEvaluator {
 
+    public static final String BOGEYMAN_CARD_ID = "nov-ko";
+    public static final Set<String> FIFTY_POINT_CARD_IDS = Set.of(
+            "jan-ko", "feb-tane", "mar-ko", "aug-ko", "nov-ko", "dec-ko");
+    public static final Set<Integer> SCORING_FAMILY_MONTHS = Set.of(1, 2, 3, 4, 8, 10, 12);
+    public static final int NIZORO_MONTH = 11;
+
     private static final Set<String> SHIKO = Set.of("jan-ko", "mar-ko", "aug-ko", "dec-ko");
     private static final Set<String> MATSU_KIRIBOZU = Set.of("jan-ko", "aug-ko", "dec-ko");
-    private static final Set<String> UMI_MATSU_SAKURA = Set.of("jan-ko", "feb-tane", "mar-ko");
+    private static final Set<String> OOZAN = Set.of("jan-ko", "feb-tane", "mar-ko");
     private static final Set<String> TEPO = Set.of("mar-ko", "aug-ko", "sep-tane");
     private static final Set<String> HANAMI_ZAKE = Set.of("mar-ko", "sep-tane");
     private static final Set<String> TSUKIMI_ZAKE = Set.of("aug-ko", "sep-tane");
     private static final Set<String> INO_SHIKA_CHO = Set.of("jun-tane", "oct-tane", "jul-tane");
-    private static final Set<String> AKATAN = Set.of("jan-tan", "feb-tan", "mar-tan");
+    private static final Set<String> AKATAN = Set.of("apr-tan", "may-tan", "jul-tan");
     private static final Set<String> AOTAN = Set.of("jun-tan", "sep-tan", "oct-tan");
     private static final Set<String> COSAN = Set.of("jan-tan", "feb-tan", "mar-tan");
 
@@ -34,11 +40,82 @@ public final class AiRuleEvaluator {
         if (card == null) {
             return 0;
         }
+        if (card.id() != null && FIFTY_POINT_CARD_IDS.contains(card.id().trim().toLowerCase())) {
+            return 50;
+        }
         return switch (safeType(card.type())) {
             case "hikari" -> 50;
             case "tane", "tanzaku" -> 10;
             default -> 0;
         };
+    }
+
+    public static int cardValue(String cardId) {
+        if (cardId == null || cardId.isBlank()) {
+            return 0;
+        }
+        String normalized = cardId.trim().toLowerCase();
+        if (FIFTY_POINT_CARD_IDS.contains(normalized)) {
+            return 50;
+        }
+        String type = AiCardCatalog.typeFromId(normalized);
+        if ("hikari".equals(type)) {
+            return 50;
+        }
+        if ("tane".equals(type) || "tanzaku".equals(type)) {
+            return 10;
+        }
+        return 0;
+    }
+
+    public static boolean canMatchFromHand(AiCardDTO handCard, AiCardDTO tableCard) {
+        if (handCard == null || tableCard == null) {
+            return false;
+        }
+        if (handCard.month() != null && Objects.equals(handCard.month(), tableCard.month())) {
+            return true;
+        }
+        return BOGEYMAN_CARD_ID.equalsIgnoreCase(handCard.id()) && cardValue(tableCard) > 0;
+    }
+
+    public static boolean canMatchFromDeck(AiCardDTO deckCard, AiCardDTO tableCard) {
+        if (deckCard == null || tableCard == null) {
+            return false;
+        }
+        if (deckCard.month() != null && Objects.equals(deckCard.month(), tableCard.month())) {
+            return true;
+        }
+        if (BOGEYMAN_CARD_ID.equalsIgnoreCase(deckCard.id()) && cardValue(tableCard) > 0) {
+            return true;
+        }
+        return BOGEYMAN_CARD_ID.equalsIgnoreCase(tableCard.id()) && cardValue(deckCard) > 0;
+    }
+
+    public static boolean canMatchFromHand(String handCardId, String tableCardId) {
+        if (handCardId == null || tableCardId == null) {
+            return false;
+        }
+        Integer handMonth = AiCardCatalog.monthFromId(handCardId);
+        Integer tableMonth = AiCardCatalog.monthFromId(tableCardId);
+        if (handMonth != null && Objects.equals(handMonth, tableMonth)) {
+            return true;
+        }
+        return BOGEYMAN_CARD_ID.equalsIgnoreCase(handCardId) && cardValue(tableCardId) > 0;
+    }
+
+    public static boolean canMatchFromDeck(String deckCardId, String tableCardId) {
+        if (deckCardId == null || tableCardId == null) {
+            return false;
+        }
+        Integer deckMonth = AiCardCatalog.monthFromId(deckCardId);
+        Integer tableMonth = AiCardCatalog.monthFromId(tableCardId);
+        if (deckMonth != null && Objects.equals(deckMonth, tableMonth)) {
+            return true;
+        }
+        if (BOGEYMAN_CARD_ID.equalsIgnoreCase(deckCardId) && cardValue(tableCardId) > 0) {
+            return true;
+        }
+        return BOGEYMAN_CARD_ID.equalsIgnoreCase(tableCardId) && cardValue(deckCardId) > 0;
     }
 
     public static int familyBonus(List<AiCardDTO> capturedCards) {
@@ -47,7 +124,11 @@ public final class AiRuleEvaluator {
 
         for (Map.Entry<Integer, Long> entry : byMonth.entrySet()) {
             if (entry.getValue() >= 4L) {
-                bonus += entry.getKey() == 11 ? 200 : 50;
+                if (Objects.equals(entry.getKey(), NIZORO_MONTH)) {
+                    bonus += 200;
+                } else if (SCORING_FAMILY_MONTHS.contains(entry.getKey())) {
+                    bonus += 50;
+                }
             }
         }
 
@@ -69,14 +150,14 @@ public final class AiRuleEvaluator {
             score += 150;
         }
 
-        if (ids.containsAll(UMI_MATSU_SAKURA)) {
-            yaku.add("Umi Matsu Sakura");
+        if (ids.containsAll(OOZAN)) {
+            yaku.add("Oozan");
             score += 150;
         }
 
         if (ids.containsAll(TEPO)) {
             yaku.add("Teppo");
-            score += 300;
+            score += 100;
         }
 
         if (ids.containsAll(HANAMI_ZAKE)) {
@@ -134,8 +215,8 @@ public final class AiRuleEvaluator {
         int progress = 0;
         progress += progressForSet(capturedIds, reachableIds, SHIKO, 600, true);
         progress += progressForSet(capturedIds, reachableIds, MATSU_KIRIBOZU, 150, false);
-        progress += progressForSet(capturedIds, reachableIds, UMI_MATSU_SAKURA, 150, false);
-        progress += progressForSet(capturedIds, reachableIds, TEPO, 300, false);
+        progress += progressForSet(capturedIds, reachableIds, OOZAN, 150, false);
+        progress += progressForSet(capturedIds, reachableIds, TEPO, 100, false);
         progress += progressForSet(capturedIds, reachableIds, HANAMI_ZAKE, 100, false);
         progress += progressForSet(capturedIds, reachableIds, TSUKIMI_ZAKE, 100, false);
         progress += progressForSet(capturedIds, reachableIds, INO_SHIKA_CHO, 300, false);
@@ -154,12 +235,16 @@ public final class AiRuleEvaluator {
 
         Map<Integer, Long> monthCounts = monthCounts(capturedCards);
         for (Map.Entry<Integer, Long> entry : monthCounts.entrySet()) {
+            Integer month = entry.getKey();
+            if (!Objects.equals(month, NIZORO_MONTH) && !SCORING_FAMILY_MONTHS.contains(month)) {
+                continue;
+            }
             long count = entry.getValue() == null ? 0 : entry.getValue();
             if (count >= 2) {
-                progress += count * count * (entry.getKey() == 11 ? 12 : 5);
+                progress += count * count * (Objects.equals(month, NIZORO_MONTH) ? 12 : 5);
             }
             if (count == 3) {
-                progress += entry.getKey() == 11 ? 90 : 30;
+                progress += Objects.equals(month, NIZORO_MONTH) ? 90 : 30;
             }
         }
 

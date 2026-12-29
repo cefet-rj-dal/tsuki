@@ -17,6 +17,7 @@ import com.example.hanafuda.game.ai.AiCardCatalog;
 import com.example.hanafuda.game.ai.AiRandom;
 import com.example.hanafuda.game.ai.AiMoveContext;
 import com.example.hanafuda.game.ai.AiMoveDecision;
+import com.example.hanafuda.game.ai.AiRuleEvaluator;
 import com.example.hanafuda.game.ai.AiStrategyRegistry;
 import com.example.hanafuda.game.utils.GameStateUtils;
 import jakarta.transaction.Transactional;
@@ -67,8 +68,9 @@ public class AiSimulationService {
     private static final List<String> HANAMI_IPAI = List.of("mar-ko", "sep-tane");
     private static final List<String> TSUKIMI_IPAI = List.of("aug-ko", "sep-tane");
     private static final List<String> INO_SHIKA_CHO = List.of("jun-tane", "jul-tane", "oct-tane");
-    private static final List<String> ACATAN = List.of("jan-tan", "feb-tan", "mar-tan");
+    private static final List<String> ACATAN = List.of("apr-tan", "may-tan", "jul-tan");
     private static final List<String> AOTAN = List.of("jun-tan", "sep-tan", "oct-tan");
+    private static final List<String> COSAN = List.of("jan-tan", "feb-tan", "mar-tan");
 
     private final AiStrategyRegistry aiStrategyRegistry;
     private final MatchRepository matchRepository;
@@ -195,7 +197,7 @@ public class AiSimulationService {
 
         String drawnCard = drawPile.remove(0);
         state.setDrawPile(drawPile);
-        String takenCard = findMatchingCards(state.getTableCards(), drawnCard).stream().findFirst().orElse(null);
+        String takenCard = findBestMatchingCard(state.getTableCards(), drawnCard, false);
         resolvePlayedCard(state, actorIndex, drawnCard, takenCard, false);
         if (!isFinished(state)) {
             state.setPendingDrawnCard(null);
@@ -214,7 +216,7 @@ public class AiSimulationService {
             hand.remove(playedCard);
         }
 
-        List<String> matchingCards = findMatchingCards(table, playedCard);
+        List<String> matchingCards = findMatchingCards(table, playedCard, fromHand);
         List<String> capturedTableCards = resolveCapturedTableCards(matchingCards, requestedTakenCard);
         if (capturedTableCards.isEmpty()) {
             table.add(playedCard);
@@ -258,21 +260,21 @@ public class AiSimulationService {
         if (matchingCards.isEmpty()) {
             return List.of();
         }
-        if (matchingCards.size() == 3) {
-            return new ArrayList<>(matchingCards);
-        }
         if (matchingCards.size() == 1) {
             return List.of(matchingCards.get(0));
         }
         if (requestedTakenCard != null && matchingCards.contains(requestedTakenCard)) {
             return List.of(requestedTakenCard);
         }
-        return List.of(matchingCards.get(0));
+        String best = matchingCards.stream()
+                .max(java.util.Comparator.comparingInt(this::cardValue))
+                .orElse(matchingCards.get(0));
+        return List.of(best);
     }
 
     private GameState createInitialState(long dealSeed, boolean balancedDeals) {
         Random random = new Random(dealSeed);
-        Deal deal = balancedDeals ? createBalancedDeal(random) : createRandomDeal(random);
+        Deal deal = balancedDeals ? createBalancedDeal(random) : createValidRandomDeal(random);
         return GameState.builder()
                 .userHand(deal.userHand())
                 .opponentHand(deal.opponentHand())
@@ -299,6 +301,9 @@ public class AiSimulationService {
 
         for (int attempt = 0; attempt < BALANCED_DEAL_ATTEMPTS; attempt++) {
             Deal candidate = createRandomDeal(random);
+            if (hasThreeOfSameFamily(candidate.tableCards())) {
+                continue;
+            }
             int diff = dealBalanceDiff(candidate);
             if (diff < bestDiff) {
                 bestDiff = diff;
@@ -309,7 +314,26 @@ public class AiSimulationService {
             }
         }
 
-        return bestDeal == null ? createRandomDeal(random) : bestDeal;
+        return bestDeal == null ? createValidRandomDeal(random) : bestDeal;
+    }
+
+    private Deal createValidRandomDeal(Random random) {
+        Deal candidate = createRandomDeal(random);
+        for (int attempt = 1; attempt < 200 && hasThreeOfSameFamily(candidate.tableCards()); attempt++) {
+            candidate = createRandomDeal(random);
+        }
+        return candidate;
+    }
+
+    private boolean hasThreeOfSameFamily(List<String> tableCards) {
+        Map<Integer, Integer> counts = new HashMap<>();
+        for (String card : tableCards == null ? List.<String>of() : tableCards) {
+            Integer month = AiCardCatalog.monthFromId(card);
+            if (month != null && counts.merge(month, 1, Integer::sum) >= 3) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private Deal createRandomDeal(Random random) {
@@ -341,13 +365,10 @@ public class AiSimulationService {
     private int initialCapturePotentialScore(List<String> hand, List<String> tableCards) {
         int score = 0;
         for (String card : hand) {
-            List<String> matches = findMatchingCards(tableCards, card);
+            List<String> matches = findMatchingCards(tableCards, card, true);
             if (!matches.isEmpty()) {
                 int bestTableValue = matches.stream().mapToInt(this::cardValue).max().orElse(0);
                 score += 18 + cardValue(card) + bestTableValue;
-                if (matches.size() == 3) {
-                    score += 20;
-                }
             }
         }
         return score;
@@ -359,12 +380,13 @@ public class AiSimulationService {
         score += comboProgress(ids, SHIKO, 26);
         score += comboProgress(ids, MATSU_KIRIBOZU, 16);
         score += comboProgress(ids, UME_MATSU_SAKURA, 15);
-        score += comboProgress(ids, TEPO, 20);
+        score += comboProgress(ids, TEPO, 16);
         score += comboProgress(ids, HANAMI_IPAI, 12);
         score += comboProgress(ids, TSUKIMI_IPAI, 12);
         score += comboProgress(ids, INO_SHIKA_CHO, 20);
         score += comboProgress(ids, ACATAN, 14);
         score += comboProgress(ids, AOTAN, 14);
+        score += comboProgress(ids, COSAN, 15);
         long ribbonCount = ids.stream().filter(card -> "tanzaku".equals(AiCardCatalog.typeFromId(card))).count();
         score += (int) ribbonCount * 8;
         return score;
@@ -442,15 +464,22 @@ public class AiSimulationService {
         return resolved;
     }
 
-    private List<String> findMatchingCards(List<String> tableCards, String cardId) {
-        Integer month = AiCardCatalog.monthFromId(cardId);
-        if (month == null || tableCards == null) {
+    private List<String> findMatchingCards(List<String> tableCards, String cardId, boolean fromHand) {
+        if (cardId == null || tableCards == null) {
             return List.of();
         }
         return tableCards.stream()
                 .filter(Objects::nonNull)
-                .filter(tableCard -> Objects.equals(month, AiCardCatalog.monthFromId(tableCard)))
+                .filter(tableCard -> fromHand
+                        ? AiRuleEvaluator.canMatchFromHand(cardId, tableCard)
+                        : AiRuleEvaluator.canMatchFromDeck(cardId, tableCard))
                 .toList();
+    }
+
+    private String findBestMatchingCard(List<String> tableCards, String cardId, boolean fromHand) {
+        return findMatchingCards(tableCards, cardId, fromHand).stream()
+                .max(java.util.Comparator.comparingInt(this::cardValue))
+                .orElse(null);
     }
 
     int computeScore(List<String> capturedCards) {
@@ -468,7 +497,11 @@ public class AiSimulationService {
 
         for (Map.Entry<Integer, Integer> entry : monthCounts.entrySet()) {
             if (entry.getValue() >= 4) {
-                score += entry.getKey() == 11 ? 200 : 50;
+                if (Objects.equals(entry.getKey(), AiRuleEvaluator.NIZORO_MONTH)) {
+                    score += 200;
+                } else if (AiRuleEvaluator.SCORING_FAMILY_MONTHS.contains(entry.getKey())) {
+                    score += 50;
+                }
             }
         }
 
@@ -477,23 +510,17 @@ public class AiSimulationService {
         score += hasAll(ids, MATSU_KIRIBOZU) ? 150 : 0;
         score += hasAll(ids, INO_SHIKA_CHO) ? 300 : 0;
         score += hasAll(ids, UME_MATSU_SAKURA) ? 150 : 0;
-        score += hasAll(ids, TEPO) ? 300 : 0;
+        score += hasAll(ids, TEPO) ? 100 : 0;
         score += hasAll(ids, HANAMI_IPAI) ? 100 : 0;
         score += hasAll(ids, TSUKIMI_IPAI) ? 100 : 0;
         score += hasAll(ids, AOTAN) ? 100 : 0;
         score += hasAll(ids, ACATAN) ? 100 : 0;
+        score += hasAll(ids, COSAN) ? 150 : 0;
         return score;
     }
 
     private int cardValue(String cardId) {
-        String type = AiCardCatalog.typeFromId(cardId);
-        if ("hikari".equals(type)) {
-            return 50;
-        }
-        if ("tane".equals(type) || "tanzaku".equals(type)) {
-            return 10;
-        }
-        return 0;
+        return AiRuleEvaluator.cardValue(cardId);
     }
 
     private boolean hasSpecialVictory(List<String> capturedCards) {

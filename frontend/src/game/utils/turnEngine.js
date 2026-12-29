@@ -1,4 +1,4 @@
-import { computeKoiKoiScore, getSpecialVictoryYaku } from "./scoring";
+import { BOGEYMAN_CARD_ID, cardValue, computeKoiKoiScore, getSpecialVictoryYaku } from "./scoring";
 
 export function getActorLabel(index) {
     return index === 0 ? "PLAYER" : "CPU";
@@ -14,16 +14,68 @@ export function createMoveRecord(player, move, scoreAfterMove) {
     };
 }
 
-export function findMatchingCards(tableCards = [], card) {
+export function canMatchFromHand(handCard, tableCard) {
+    if (!handCard || !tableCard) {
+        return false;
+    }
+
+    if (handCard.month === tableCard.month) {
+        return true;
+    }
+
+    // Da mão: o Bicho-Papão (nov-ko) pode capturar qualquer carta de valor > 0 na mesa.
+    // Se o Bicho-Papão estiver na mesa, só pode ser capturado da mão por carta de Novembro.
+    if (handCard.id === BOGEYMAN_CARD_ID && cardValue(tableCard) > 0) {
+        return true;
+    }
+
+    return false;
+}
+
+export function canMatchFromDeck(deckCard, tableCard) {
+    if (!deckCard || !tableCard) {
+        return false;
+    }
+
+    if (deckCard.month === tableCard.month) {
+        return true;
+    }
+
+    // Do monte: o Bicho-Papão pode capturar qualquer carta de valor > 0 na mesa
+    // ou ser capturado por qualquer carta de valor > 0 puxada do monte.
+    if (deckCard.id === BOGEYMAN_CARD_ID && cardValue(tableCard) > 0) {
+        return true;
+    }
+
+    if (tableCard.id === BOGEYMAN_CARD_ID && cardValue(deckCard) > 0) {
+        return true;
+    }
+
+    return false;
+}
+
+export function findMatchingCards(tableCards = [], card, source = "HAND") {
     if (!card) {
         return [];
     }
 
-    return tableCards.filter((tableCard) => tableCard.month === card.month);
+    const matcher = source === "DRAW" ? canMatchFromDeck : canMatchFromHand;
+    return tableCards.filter((tableCard) => matcher(card, tableCard));
 }
 
-export function findMatchingCard(tableCards = [], card) {
-    return findMatchingCards(tableCards, card)[0] ?? null;
+export function findBestMatchingCard(tableCards = [], card, source = "HAND") {
+    const matches = findMatchingCards(tableCards, card, source);
+    if (matches.length === 0) {
+        return null;
+    }
+
+    return matches.reduce((best, candidate) => (
+        cardValue(candidate) > cardValue(best) ? candidate : best
+    ), matches[0]);
+}
+
+export function findMatchingCard(tableCards = [], card, source = "HAND") {
+    return findBestMatchingCard(tableCards, card, source);
 }
 
 function markInvalidState(prevState, reason) {
@@ -64,14 +116,10 @@ function finishBySpecialVictory(prevState, actorIndex, updatedActor, specialYaku
     };
 }
 
-function resolveCaptureTarget(tableCards, card, selectedTableCardId) {
-    const matchingCards = findMatchingCards(tableCards, card);
+function resolveCaptureTarget(tableCards, card, selectedTableCardId, source = "HAND") {
+    const matchingCards = findMatchingCards(tableCards, card, source);
     if (matchingCards.length === 0) {
         return { capturedTableCards: [], unresolvedMatches: [] };
-    }
-
-    if (matchingCards.length === 3) {
-        return { capturedTableCards: matchingCards, unresolvedMatches: [] };
     }
 
     if (matchingCards.length === 1) {
@@ -97,7 +145,7 @@ export function resolvePlayedCard(prevState, actorIndex, card, options = {}) {
 
     const source = options.source || "HAND";
     const selectedTableCardId = options.cardTaken ?? options.selectedTableCardId ?? null;
-    const { capturedTableCards, unresolvedMatches } = resolveCaptureTarget(prevState.tableCards || [], card, selectedTableCardId);
+    const { capturedTableCards, unresolvedMatches } = resolveCaptureTarget(prevState.tableCards || [], card, selectedTableCardId, source);
 
     if (unresolvedMatches.length > 0 && options.deferMultipleChoice) {
         return {
@@ -157,6 +205,15 @@ export function resolvePlayMove(prevState, actorIndex, move) {
         return prevState;
     }
 
+    const matchingCards = findMatchingCards(prevState.tableCards || [], playedCard, "HAND");
+    if (matchingCards.length > 0) {
+        if (!move.cardTaken || !matchingCards.some((tableCard) => tableCard.id === move.cardTaken)) {
+            return prevState;
+        }
+    } else if (move.cardTaken) {
+        return prevState;
+    }
+
     const resolvedState = resolvePlayedCard(prevState, actorIndex, playedCard, {
         source: "HAND",
         cardTaken: move.cardTaken,
@@ -200,7 +257,7 @@ function finishTurnAfterResolve(prevState, actorIndex) {
 
 export function resolvePendingDrawCapture(prevState, actorIndex, tableCard) {
     const pendingDrawnCard = prevState.pendingDrawnCard;
-    if (prevState.turnPhase !== "RESOLVE_DRAW" || !pendingDrawnCard || !tableCard || tableCard.month !== pendingDrawnCard.month) {
+    if (prevState.turnPhase !== "RESOLVE_DRAW" || !pendingDrawnCard || !tableCard || !canMatchFromDeck(pendingDrawnCard, tableCard)) {
         return prevState;
     }
 
@@ -216,6 +273,11 @@ export function resolvePendingDrawCapture(prevState, actorIndex, tableCard) {
 export function resolvePendingDrawToTable(prevState, actorIndex) {
     const pendingDrawnCard = prevState.pendingDrawnCard;
     if (prevState.turnPhase !== "RESOLVE_DRAW" || !pendingDrawnCard) {
+        return prevState;
+    }
+
+    // Não é permitido descartar uma carta comprada que combina com a mesa.
+    if (findMatchingCards(prevState.tableCards || [], pendingDrawnCard, "DRAW").length > 0) {
         return prevState;
     }
 
@@ -256,7 +318,7 @@ export function resolveDrawMove(prevState, actorIndex, options = {}) {
         currentTurn: getActorLabel(actorIndex),
     };
 
-    const matchingCards = findMatchingCards(prevState.tableCards || [], drawnCard);
+    const matchingCards = findMatchingCards(prevState.tableCards || [], drawnCard, "DRAW");
     const shouldDeferChoice = !options.autoResolve && matchingCards.length > 0;
     if (shouldDeferChoice) {
         return {
@@ -265,9 +327,10 @@ export function resolveDrawMove(prevState, actorIndex, options = {}) {
         };
     }
 
+    const bestTarget = findBestMatchingCard(prevState.tableCards || [], drawnCard, "DRAW");
     const resolvedState = resolvePlayedCard(stateWithDrawnCard, actorIndex, drawnCard, {
         source: "DRAW",
-        cardTaken: matchingCards.length > 0 ? matchingCards[0].id : null,
+        cardTaken: bestTarget?.id ?? null,
     });
 
     return finishTurnAfterResolve(resolvedState, actorIndex);
@@ -280,7 +343,7 @@ export function fallbackMove(state, actorIndex) {
     }
 
     const playedCard = actor.hand[0];
-    const matchingCard = findMatchingCard(state.tableCards || [], playedCard);
+    const matchingCard = findMatchingCard(state.tableCards || [], playedCard, "HAND");
 
     return {
         cardPlayed: playedCard.id,

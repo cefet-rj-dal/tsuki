@@ -249,10 +249,26 @@ export function buildGameStateSnapshot(gameState = {}, extra = {}) {
     };
 }
 
+let lastOya = null;
+
+export function determineOya(random = Math.random) {
+    if (lastOya === null) {
+        lastOya = random() < 0.5 ? "PLAYER" : "CPU";
+    } else {
+        lastOya = lastOya === "PLAYER" ? "CPU" : "PLAYER";
+    }
+    return lastOya;
+}
+
+export function resetOya() {
+    lastOya = null;
+}
+
 export function initializeGame(options = {}) {
     const { playerHand, opponentHand, tableCards, drawPile } = createInitialDeal(
         cards.map(card => getCardById(card.id)), options
     );
+    const startingTurn = options.startingTurn || determineOya(options.random);
 
     return {
         players: [
@@ -263,7 +279,7 @@ export function initializeGame(options = {}) {
         drawPile,
         pendingDrawnCard: null,
         moves: [],
-        currentTurn: "PLAYER",
+        currentTurn: startingTurn,
         turnPhase: "PLAY",
         gameMode: "ADVANCED",
         captureRequired: false,

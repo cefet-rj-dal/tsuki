@@ -1,6 +1,10 @@
 import {
+    canMatchFromDeck,
+    canMatchFromHand,
+    findBestMatchingCard,
     resolveDrawMove,
     resolvePendingDrawCapture,
+    resolvePendingDrawToTable,
     resolvePlayMove,
 } from "./turnEngine";
 
@@ -28,7 +32,12 @@ function baseState(overrides = {}) {
 
 function playThenDraw(state, actorIndex = 0, move = null) {
     const actor = state.players[actorIndex];
-    const played = resolvePlayMove(state, actorIndex, move || { cardPlayed: actor.hand[0].id });
+    const handCard = actor.hand[0];
+    const bestTarget = findBestMatchingCard(state.tableCards, handCard, "HAND");
+    const played = resolvePlayMove(state, actorIndex, move || {
+        cardPlayed: handCard.id,
+        cardTaken: bestTarget?.id ?? null,
+    });
     return resolveDrawMove(played, actorIndex, { autoResolve: true });
 }
 
@@ -245,5 +254,66 @@ describe("turnEngine", () => {
         expect(next.status).toBe("FINISHED");
         expect(next.turnPhase).toBe("SPECIAL_VICTORY_NANATAN");
         expect(next.specialVictoryYaku).toBe("Nanatan");
+    });
+
+    test("Bicho-Papao (nov-ko) segue regras da mao e do monte", () => {
+        const bogeyman = card("nov-ko", 11, "hikari");
+        const janKo = card("jan-ko", 1, "hikari");
+        const febKasu = card("feb-kasu-1", 2, "kasu");
+        const novKasu = card("nov-kasu", 11, "kasu");
+
+        // Da mao: Bicho-Papao pega carta de valor > 0, mas nao kasu de outro mes
+        expect(canMatchFromHand(bogeyman, janKo)).toBe(true);
+        expect(canMatchFromHand(bogeyman, febKasu)).toBe(false);
+        expect(canMatchFromHand(bogeyman, novKasu)).toBe(true);
+        // Da mao: Bicho-Papao na mesa so e pego por carta de Novembro
+        expect(canMatchFromHand(janKo, bogeyman)).toBe(false);
+        expect(canMatchFromHand(novKasu, bogeyman)).toBe(true);
+
+        // Do monte: Bicho-Papao pega carta de valor > 0 E pode ser pego por carta de valor > 0
+        expect(canMatchFromDeck(bogeyman, janKo)).toBe(true);
+        expect(canMatchFromDeck(janKo, bogeyman)).toBe(true);
+        expect(canMatchFromDeck(febKasu, bogeyman)).toBe(false);
+    });
+
+    test("nao permite descartar carta da mao ou do monte que combina com a mesa", () => {
+        const state = baseState({
+            players: [
+                { id: "player", name: "Player", hand: [card("jan-tan", 1, "tanzaku")], capturedCards: [], score: 0 },
+                { id: "cpu", name: "CPU", hand: [card("feb-kasu-1", 2)], capturedCards: [], score: 0 },
+            ],
+            tableCards: [card("jan-kasu-1", 1)],
+            drawPile: [card("mar-tan", 3, "tanzaku")],
+        });
+
+        const rejectedHandDiscard = resolvePlayMove(state, 0, { cardPlayed: "jan-tan", cardTaken: null });
+        expect(rejectedHandDiscard).toBe(state);
+
+        const drawState = baseState({
+            tableCards: [card("mar-kasu-1", 3)],
+            pendingDrawnCard: card("mar-tan", 3, "tanzaku"),
+            turnPhase: "RESOLVE_DRAW",
+        });
+        const rejectedDrawDiscard = resolvePendingDrawToTable(drawState, 0);
+        expect(rejectedDrawDiscard).toBe(drawState);
+    });
+
+    test("com 3 cartas da mesma familia na mesa captura apenas a carta escolhida", () => {
+        const state = baseState({
+            players: [
+                { id: "player", name: "Player", hand: [card("jan-ko", 1, "hikari")], capturedCards: [], score: 0 },
+                { id: "cpu", name: "CPU", hand: [card("feb-kasu-1", 2)], capturedCards: [], score: 0 },
+            ],
+            tableCards: [
+                card("jan-tan", 1, "tanzaku"),
+                card("jan-kasu-1", 1, "kasu"),
+                card("jan-kasu-2", 1, "kasu"),
+            ],
+            drawPile: [card("apr-kasu-1", 4)],
+        });
+
+        const next = resolvePlayMove(state, 0, { cardPlayed: "jan-ko", cardTaken: "jan-tan" });
+        expect(next.players[0].capturedCards.map((c) => c.id)).toEqual(["jan-ko", "jan-tan"]);
+        expect(next.tableCards.map((c) => c.id)).toEqual(["jan-kasu-1", "jan-kasu-2"]);
     });
 });

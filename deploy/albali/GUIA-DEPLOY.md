@@ -11,7 +11,7 @@ O Apache encaminhará as requisições ao frontend em `127.0.0.1:18000`; o Nginx
 No servidor Albali:
 
 ```sh
-cd /home/ana/tcc-ana/TCC/deploy/albali
+cd <DIRETORIO_DO_CLONE>/deploy/albali
 
 docker --context rootless compose \
   -f compose.database.yml \
