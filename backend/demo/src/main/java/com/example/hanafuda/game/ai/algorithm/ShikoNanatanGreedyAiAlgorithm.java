@@ -69,7 +69,7 @@ public class ShikoNanatanGreedyAiAlgorithm {
                 note = "Descarte com menor impacto=" + Math.round(risk);
             }
             scored.add(new ScoredMove(
-                    new AiMoveCandidate(move.playedCard(), move.takenCard(), (int) Math.round(value), move.moveType()),
+                    new AiMoveCandidate(move.playedCard(), move.takenCard(), (int) Math.round(value), move.reason()),
                     value,
                     note));
         }
