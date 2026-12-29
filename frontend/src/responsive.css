@@ -1,0 +1,121 @@
+/* Viewport dinamico inclui as barras do navegador sem cortar a mao do jogador. */
+.game-page-shell { display: flex; flex-direction: column; height: 100vh; height: 100dvh; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); box-sizing: border-box; }
+.game-page-shell > header { flex: 0 0 auto; }
+.game-page-shell .container-gamepage { height: auto; flex: 1; min-height: 0; }
+.game-layout .game-board { min-width: 0; }
+.scoreboard { flex-shrink: 0; overflow-y: auto; grid-template-rows: auto minmax(min-content, 1fr) minmax(min-content, 1fr); }
+button.captured-row { width: 100%; border: 0; background: transparent; text-align: left; font: inherit; padding: 2px; color: inherit; cursor: pointer; }
+button.captured-row:disabled { cursor: default; }
+button.yaku-chip { cursor: pointer; min-height: 28px; }
+.capture-detail-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 10px; }
+.capture-detail-grid img { width: 100%; max-height: 120px; object-fit: contain; }
+.score-dialog .scoreboard { display: grid; width: 100%; height: auto; border: 0; padding: 0; grid-template-rows: auto auto auto; }
+.score-dialog .scoreboard-title { display: none; }
+.score-dialog .captured-section { min-height: min-content; }
+.score-dialog .captured-row { min-height: 44px; }
+.score-dialog .MuiDialog-paper { margin: 12px; max-width: calc(100% - 24px); max-height: calc(100dvh - 24px); }
+.mobile-scorebar { order: -1; flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 5px 8px; background: #fff7ed; }
+.mobile-scorebar > span { flex: 1; min-width: 0; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mobile-scorebar .MuiButton-root { font-size: 11px; min-height: 36px; line-height: 1.2; text-transform: none; background: #bd3943; }
+
+@media (max-width: 1100px), (max-height: 600px) {
+    .game-page-shell { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    .game-layout { flex-direction: column; }
+    .game-layout .game-board { flex: 1; height: auto; min-height: 0; padding: 6px; gap: 5px; grid-template-rows: auto minmax(0, 1fr) auto; }
+    .game-layout .opponent-row, .game-layout .player-row { min-height: 0; padding: 0; }
+    .game-layout .hand { padding: 5px 0; justify-content: center; }
+    .game-layout .hand-cards { min-width: 0; max-width: 100%; flex-wrap: wrap; gap: 4px; justify-content: center; overflow: visible; padding: 0; }
+    .game-layout { --card-width: clamp(32px, 9.8vw, 54px); --back-width: clamp(26px, 7.5vw, 40px); }
+    .game-layout .hanafuda-card.normal { width: var(--card-width); height: calc(var(--card-width) * 1.5); flex-shrink: 0; touch-action: manipulation; }
+    .game-layout .hanafuda-card.small { width: var(--back-width); height: calc(var(--back-width) * 1.5); flex-shrink: 0; touch-action: manipulation; }
+    .game-layout .hanafuda-card.selected { transform: translateY(-4px); outline: 2px solid #fc5861; }
+    /* Buying a card must not narrow or move the table under the player's finger. */
+    .game-layout .center-row { min-width: 0; grid-template-columns: max(48px, var(--card-width)) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); justify-items: stretch; align-items: center; gap: 0 6px; }
+    .game-layout .left-rail { min-width: 0; grid-column: 1; grid-row: 1 / 3; }
+    .game-layout .has-pending-draw .left-rail { grid-row: 1; }
+    .game-layout .pending-drawn-card-slot { grid-column: 1; grid-row: 2; padding: 4px 0; }
+    .game-layout .game-table { grid-column: 2; grid-row: 1 / 3; min-height: 0; min-width: 0; height: 100%; overflow: auto; overscroll-behavior: contain; align-items: flex-start; -webkit-overflow-scrolling: touch; }
+    /* Center the cards inside a growing inner box, never the overflowing box itself. */
+    .game-layout .table-inner { min-height: 100%; height: auto; flex: 0 0 100%; padding: 10px 6px; }
+    .game-layout .table-cards { gap: 5px; justify-content: center; }
+    .game-layout .draw-pile { flex-direction: column; gap: 12px; padding: 4px; }
+    .game-layout .draw-label { font-size: 9px; letter-spacing: 0; text-align: center; }
+    .game-layout .row-avatar { position: static; display: flex; flex-direction: row; width: fit-content; max-width: 100%; margin: 0 auto; padding: 2px 6px; gap: 4px; }
+    .game-layout .row-avatar img { width: 20px; height: 20px; }
+    .game-layout .row-avatar-name { font-size: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .game-layout .player-turn-guide { position: static; width: 100%; padding: 5px 8px; gap: 6px; border-radius: 8px; }
+    .game-layout .player-turn-guide-toggle { position: static; display: block; margin-left: auto; min-height: 28px; padding: 4px 8px; }
+    .game-layout .player-turn-guide strong { font-size: 11px; }
+    .game-layout .player-turn-guide p { font-size: 10px; }
+    .game-layout .turn-guide-kicker { font-size: 9px; }
+    .game-layout .turn-guide-hide-button { min-height: 32px; padding: 5px 8px; }
+    .game-layout .player-action-button { min-height: 32px; padding: 5px 10px; }
+    .game-layout .player-action-bar { min-height: 32px; }
+    .game-layout .ai-review-prompt { bottom: 120px; max-height: 45%; overflow: auto; padding: 8px; gap: 6px; }
+    .game-layout .ai-research-panel { width: min(280px, calc(100vw - 24px)); max-height: 30dvh; }
+    .game-over-panel { max-height: calc(100dvh - 100px); overflow: auto; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+    .game-page-shell .MuiToolbar-root { min-height: 40px; }
+    .game-page-shell .nav-icon { height: 36px; width: 36px; min-width: 36px; }
+    .game-layout { --card-width: clamp(32px, 10dvh, 46px); --back-width: clamp(22px, 7dvh, 32px); }
+    .game-layout .row-avatar { position: absolute; left: 4px; top: 0; bottom: auto; max-width: 70px; }
+    .game-layout .player-turn-guide { width: 24%; position: absolute; right: 0; bottom: 0; }
+    .game-layout .player-turn-guide p, .game-layout .turn-guide-kicker { display: none; }
+    .game-layout .player-row { padding: 0 25% 0 60px; }
+    .game-layout .hand-cards { flex-wrap: nowrap; gap: 3px; }
+    .game-layout .ai-review-prompt { bottom: 75px; flex-direction: row; }
+    .mobile-scorebar { padding: 2px 8px; }
+    .mobile-scorebar .MuiButton-root { min-height: 30px; }
+}
+@media (max-height: 600px) {
+    .game-layout .player-turn-guide .turn-guide-copy.compact p,
+    .game-layout .turn-guide-kicker { display: none; }
+}
+@media (hover: none), (pointer: coarse) {
+    .game-layout .hanafuda-card { -webkit-touch-callout: none; }
+    .game-layout .hanafuda-card.clickable:hover:not(.selected) { transform: none; }
+}
+@media (max-width: 600px), (max-height: 500px) {
+    body .nav-title { font-size: clamp(20px, 6vw, 26px); margin-left: 6px; }
+    .lp-container { height: auto; min-height: 100dvh; padding: 12px; overflow: visible; }
+    .lp-container .lp-box, .signup-page .lp-container .lp-box { width: 100%; max-width: 460px; height: auto; min-height: 0; padding: 18px 14px; }
+    .lp-title { width: min(240px, 100%); height: 80px; }
+    .lp-subtitle { font-size: 15px; margin: 8px 0; }
+    body .lp-button { font-size: 15px; height: auto; min-height: 44px; }
+    body .lp-button-entrar { position: static; margin: 4px; }
+    .lp-box > .MuiBox-root:has(> .lp-title) { flex-wrap: wrap; }
+    .lp-icon-container { height: 90px; margin-top: 24px; }
+    .lp-icon-container-signup { height: 80px; }
+    .lp-credit { font-size: 11px; line-height: 1.5; }
+    .box-form { width: 100%; max-width: 360px; }
+    .box-form input { font-size: 16px; }
+    .signup-subtitle { margin-top: 0; font-size: 20px; margin-bottom: 10px; }
+    .play-without-account-container { height: auto; min-height: calc(100dvh - 56px); justify-content: flex-start; padding: 12px 8px; }
+    .credits-without-account { position: static; transform: none; margin-top: 20px; font-size: 11px; }
+    .container-left, .container-create-new-game { padding: 8px; }
+    .new-game-setup-container { padding: 8px; }
+    .setup-title { font-size: 22px; margin-top: 8px; }
+    .setup-subtitle { font-size: 14px; }
+    .setup-header { margin-bottom: 14px; }
+    .container-profile { padding: 12px; }
+    body .profile-container { width: 100%; min-width: 0; max-height: none; margin: 0; padding: 14px; }
+    body .profile-username { font-size: 22px; overflow-wrap: anywhere; }
+    body .profile-email { font-size: 14px; overflow-wrap: anywhere; max-width: 100%; }
+    .profile-stat-card { min-height: 68px; padding: 10px; }
+    .container-history { padding: 10px; min-width: 0; width: 100%; }
+    .match-history-title { font-size: 22px; }
+    .match-history .history-content { padding: 10px; }
+    .match-history .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
+    .match-history .stats-section, .match-history .filters-section { margin-bottom: 16px; }
+    .match-history .stat-card { padding: 10px; gap: 6px; flex-direction: column; align-items: flex-start; border-radius: 12px; min-width: 0; }
+    .match-history .stat-icon { font-size: 22px; min-width: 0; }
+    .match-history .stat-info h3 { font-size: 12px; }
+    .match-history .stat-value { font-size: 22px; overflow-wrap: anywhere; }
+    .match-history .filter-buttons { gap: 6px; }
+    .match-history .filter-btn { padding: 8px 10px; min-height: 44px; }
+    .match-history .no-matches { padding: 20px 12px; margin-top: 16px; }
+    .match-history .no-matches-icon { font-size: 40px; }
+    .match-history .no-matches p { font-size: 18px; }
+    .match-history .no-matches span { font-size: 14px; }
+}

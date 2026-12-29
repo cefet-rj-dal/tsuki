@@ -1,0 +1,15 @@
+flowchart TD
+    A[Gerar jogadas legais] --> B[Criar raízes candidatas]
+    B --> C[Selecionar raiz por UCB]
+    C --> D{Nó totalmente expandido?}
+    D -- não --> E[Expandir próxima jogada heurística]
+    D -- sim --> F[Escolher melhor filho por UCB]
+    F --> D
+    E --> G[Rollout epsilon-greedy]
+    G --> H[Avaliar posição + progresso de yaku]
+    H --> I[Retropropagar recompensa]
+    I --> J{Iterações restantes?}
+    J -- sim --> C
+    J -- não --> K[Escolher maior recompensa média]
+    K --> L[AiMoveDecision com trace]
+

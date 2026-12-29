@@ -1,0 +1,102 @@
+﻿.signup-page .lp-container .lp-box {
+    height: 640px;
+}
+
+.signup-subtitle {
+    font-size: 24px;
+    margin-top: -30px;
+    color: #3D3B3D;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.box-form {
+    width: 70%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 50px;
+}
+
+.box-form .input {
+    margin-bottom: 7px;
+}
+
+.label-ToSignIn {
+    margin-top: 10px;
+    color: #3D3B3D;
+}
+
+.lp-button {
+    background-color: #FC5861;
+    font-family: var(--font-main);
+    text-transform: none;
+    font-size: 16px;
+}
+
+.lp-button:hover {
+    background-color: #e04a50;
+}
+
+.google-button-icon {
+    min-width: unset;
+    width: 44px;
+    height: 44px;
+    background: transparent;
+    border: none;
+    padding: 0;
+    border-radius: 999px;
+}
+
+.google-button-icon:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
+.google-icon {
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.google-icon svg {
+    width: 22px;
+    height: 22px;
+    display: block;
+}
+
+.avatar-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 30px;
+}
+
+.avatar-container .MuiAvatar-root {
+    margin-bottom: 10px;
+}
+
+body .lp-button-img {
+    font-size: 15px;
+    height: 25px;
+    background-color: #FC5861;
+    font-family: var(--font-main);
+    text-transform: none;
+
+}
+.lp-icon-container-signup {
+    width: 100%;
+    height: 150px; 
+    margin-top: 5px;        
+    margin-bottom: -10px;
+    background-image: url('../../images/site-icon.svg');
+    background-size: contain;
+    background-position: center center;
+    background-repeat: no-repeat;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+

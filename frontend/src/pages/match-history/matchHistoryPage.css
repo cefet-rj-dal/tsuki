@@ -1,0 +1,21 @@
+.container-history {
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 20px;
+}
+.container-homepage-history {
+    width: 100%;
+    min-height: calc(100dvh - 70px);
+    display: flex;
+    position: relative;
+    isolation: isolate;
+}
+
+.container-homepage-history::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: url('../../images/bg-homepage.png') center / cover no-repeat;
+    pointer-events: none;
+}

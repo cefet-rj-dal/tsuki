@@ -1,0 +1,71 @@
+.game-table {
+    width: 100%;
+    height: 100%;
+    border-radius: 18px;
+    background: transparent;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: none;
+    min-height: clamp(220px, 38vh, 380px);
+}
+
+.table-inner {
+    width: 100%;
+    height: 100%;
+    padding: 18px;
+    border-radius: 16px;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.table-inner.drag-active {
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 0 0 2px rgba(252, 88, 97, 0.28);
+}
+
+.table-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(8px, 1.2vw, 14px);
+    justify-content: flex-start;
+    align-items: center;
+}
+
+.table-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.table-card.drop-ready {
+    transform: translateY(-4px);
+}
+
+.table-card.highlighted {
+    transform: translateY(-6px);
+    box-shadow: 0 8px 18px rgba(255, 120, 120, 0.35);
+}
+
+.table-empty {
+    color: rgba(0, 0, 0, 0.5);
+    font-size: 14px;
+    letter-spacing: 0.06em;
+}
+
+@media (max-width: 768px) {
+    .game-table {
+        min-height: clamp(180px, 32vh, 260px);
+    }
+
+    .table-inner {
+        padding: 10px;
+    }
+
+    .table-cards {
+        justify-content: center;
+        gap: 6px;
+    }
+}

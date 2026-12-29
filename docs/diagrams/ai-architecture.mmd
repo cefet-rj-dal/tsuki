@@ -1,0 +1,18 @@
+flowchart TD
+    A[Frontend solicita decisão da IA] --> B[AiMoveContext]
+    B --> C[AiGameStateView restrita]
+    C --> D[AiStrategyRegistry]
+    D --> E{AiAlgorithmType}
+    E --> F[RandomAiAlgorithm]
+    E --> G[GreedyAiAlgorithm]
+    E --> H[ExpectiMinimaxAiAlgorithm]
+    E --> I[MctsAiAlgorithm]
+    F --> J[AiMoveDecision]
+    G --> J
+    H --> J
+    I --> J
+    J --> K[Frontend aplica animação e atualiza turno]
+
+    C -. não expõe .-> L[Mão do jogador]
+    C -. não expõe .-> M[Cartas reais do monte]
+

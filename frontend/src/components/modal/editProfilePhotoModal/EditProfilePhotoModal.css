@@ -1,0 +1,115 @@
+﻿.edit-photo-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    font-family: var(--font-main);
+}
+
+.edit-photo-preview-wrapper {
+    display: flex;
+    justify-content: center;
+}
+
+.edit-photo-preview-circle {
+    position: relative;
+    width: 8rem;
+    height: 8rem;
+    border-radius: 50%;
+    border: 4px solid #fecaca;
+    overflow: hidden;
+}
+
+.edit-photo-preview-circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.edit-photo-section {
+    display: flex;
+    flex-direction: column;
+}
+
+.edit-photo-label {
+    font-weight: 500;
+    color: #374151;
+    margin-bottom: 0.75rem;
+    font-size: 0.875rem;
+}
+
+.edit-photo-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.75rem;
+}
+
+.edit-photo-option {
+    padding: 0;
+    border-radius: 100%;
+    border: 2px solid #e5e7eb;
+    overflow: hidden;
+    transition: all 0.2s;
+}
+
+.edit-photo-option img {
+    width: 4rem;
+    height: 4rem;
+    object-fit: cover;
+}
+
+.edit-photo-option:hover {
+    transform: scale(1.05);
+}
+
+.edit-photo-option.selected {
+    border-color: #ef4444;
+}
+
+.edit-photo-upload-button {
+    height: 3rem;
+    border: 2px dashed #d1d5db !important;
+    border-radius: 0.5rem !important;
+    color: #6b7280 !important;
+    text-transform: none !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.edit-photo-upload-button:hover {
+    border: 2px dashed #f87171 !important;
+    background-color: transparent !important;
+}
+
+.edit-photo-actions {
+    display: flex;
+    gap: 0.75rem;
+    padding-top: 1rem;
+}
+
+.edit-photo-cancel {
+    padding: 0.5rem 1rem !important;
+    border: 1px solid #d1d5db !important;
+    color: #374151 !important;
+    border-radius: 0.5rem !important;
+    text-transform: none !important;
+}
+
+.edit-photo-cancel:hover {
+    background-color: #f9fafb !important;
+}
+
+.edit-photo-save {
+    padding: 0.5rem 1rem !important;
+    background-color: #ef4444 !important;
+    color: white !important;
+    border-radius: 0.5rem !important;
+    text-transform: none !important;
+}
+
+.edit-photo-save:hover {
+    background-color: #dc2626 !important;
+}
+

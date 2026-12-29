@@ -1,0 +1,34 @@
+services:
+  backend:
+    build:
+      context: ../../backend
+      dockerfile: Dockerfile
+    image: tsuki-albali-api:local
+    restart: unless-stopped
+    env_file:
+      - path: api.env
+        format: raw
+    environment:
+      SPRING_PROFILES_ACTIVE: cloud
+      DB_JDBC_URL: jdbc:postgresql://postgres:5432/tsuki
+      DB_USER: tsuki
+      DB_POOL_SIZE: '5'
+      PORT: '8080'
+      CORS_ALLOWED_ORIGINS: http://localhost:18000
+      # During validation, never apply new migrations to the restored snapshot.
+      SPRING_FLYWAY_ENABLED: 'false'
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=65 -XX:InitialRAMPercentage=20 -XX:+ExitOnOutOfMemoryError -XX:ActiveProcessorCount=2
+    ports:
+      - 127.0.0.1:18080:8080
+    depends_on:
+      postgres:
+        condition: service_healthy
+    mem_limit: 1536m
+    cpus: 2.0
+    pids_limit: 256
+    stop_grace_period: 45s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'

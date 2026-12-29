@@ -1,0 +1,28 @@
+.tutorial-layer { position: fixed; inset: 0; outline: none; }
+.tutorial-shade { position: absolute; inset: 0; background: rgba(29, 23, 27, .65); }
+.tutorial-spotlight { position: fixed; border: 3px solid #ff8790; border-radius: 12px; box-shadow: 0 0 0 9999px rgba(29, 23, 27, .65); pointer-events: none; }
+.tutorial-dialog { position: fixed; display: flex; flex-direction: column; left: max(12px, env(safe-area-inset-left)); width: min(410px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow-y: auto; padding: 20px; background: #fffcf6; color: #30272c; border: 1px solid #f1d8d5; border-radius: 16px; box-shadow: 0 12px 48px #0004; }
+.tutorial-dialog > :not(p) { flex-shrink: 0; }
+.tutorial-at-top { top: max(12px, env(safe-area-inset-top)); }
+.tutorial-at-bottom { bottom: max(12px, env(safe-area-inset-bottom)); }
+.tutorial-aside-right { top: 12px; right: 12px; left: auto; }
+.tutorial-aside-left { top: 12px; left: 12px; }
+.tutorial-centered { top: 50%; left: 50%; transform: translate(-50%, -50%); }
+.tutorial-progress { color: #a92d40; font-size: 11px; font-weight: 700; letter-spacing: .08em; }
+.tutorial-dialog h2 { font-size: 21px; line-height: 1.3; margin: 10px 0; outline: none; }
+.tutorial-dialog p { font-size: 14px; line-height: 1.65; margin: 0 0 12px; min-height: 32px; overflow-y: auto; }
+.tutorial-dialog .tutorial-never { margin: 0 0 4px -8px; align-items: flex-start; }
+.tutorial-dialog .tutorial-never .MuiTypography-root { font-size: 12px; line-height: 1.4; padding-top: 8px; }
+.tutorial-storage-note { display: block; color: #73656b; font-size: 10px; line-height: 1.4; }
+.tutorial-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.tutorial-actions .MuiButton-root { min-height: 44px; text-transform: none; font-size: 12px; }
+.tutorial-actions .tutorial-skip { margin-right: auto; color: #73656b; }
+.tutorial-actions .MuiButton-contained { background: #bc344a; }
+.tutorial-is-open .opponent-container, .tutorial-is-open .continue-game-btn { animation: none !important; }
+@media (max-width: 600px), (max-height: 500px) {
+    .tutorial-dialog { padding: 14px; }
+    .tutorial-dialog h2 { font-size: 18px; margin: 8px 0; }
+    .tutorial-dialog p { font-size: 13px; line-height: 1.5; }
+    .tutorial-actions { margin-top: 8px; gap: 4px; }
+    .tutorial-actions .MuiButton-root { min-width: 54px; padding: 6px 8px; }
+}

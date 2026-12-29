@@ -1,0 +1,37 @@
+/* Garantir que os inputs e suas mensagens de erro não desorganizem o layout */
+body .input .MuiFormControl-root {
+    position: relative;
+}
+
+body .input .MuiInputLabel-root.Mui-focused {
+    color: #FC5861;
+}
+
+/* Mensagem de erro fora do fluxo normal */
+body .input .MuiFormHelperText-root {
+    position: absolute;
+    bottom: -20px; /* Ajuste a distância conforme necessário */
+    left: 0;
+    font-size: 12px;
+    color: #FC5861; /* Cor da mensagem de erro */
+}
+
+/* Estilo do input */
+body .input .MuiOutlinedInput-root {
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+/* Bordas ao focar no input */
+body .input .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
+    border-color: #FC5861;
+}
+
+/* Hover */
+body .input .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline {
+    border-color: #FC5861;
+}
+
+/* Não deixa a mensagem de erro afetar o layout */
+body .input .MuiFormHelperText-root {
+    margin: 0; /* Retirar margem extra que pode empurrar os campos */
+}

@@ -1,0 +1,95 @@
+.hanafuda-card {
+    width: 70px;
+    height: 105px;
+    border-radius: 6px;
+    background: transparent;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    will-change: transform;
+    touch-action: none;
+}
+
+.hanafuda-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+}
+
+.hanafuda-card.small {
+    width: 50px;
+    height: 75px;
+}
+
+.hanafuda-card.normal {
+    width: clamp(64px, 6vw, 86px);
+    height: clamp(96px, 9vw, 130px);
+}
+
+.hanafuda-card.clickable {
+    cursor: pointer;
+}
+
+.hanafuda-card[draggable="true"] {
+    cursor: grab;
+}
+
+.hanafuda-card[draggable="true"]:active {
+    cursor: grabbing;
+}
+
+.hanafuda-card.clickable:hover {
+    transform: translateY(-6px) scale(1.03);
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.28);
+}
+
+.hanafuda-card.selected {
+    transform: translateY(-10px) scale(1.05);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
+.hanafuda-card.dragging {
+    opacity: 0.72;
+    transform: translateY(-18px) scale(1.08) rotate(-3deg);
+    box-shadow: 0 18px 28px rgba(0, 0, 0, 0.42);
+    filter: saturate(1.08);
+}
+
+/* Verso da carta */
+.hanafuda-card.back {
+    background: #2e2e2e;
+    border: 2px solid rgba(0, 0, 0, 0.2);
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.back-text {
+    transform: rotate(-90deg);
+}
+
+@media (max-width: 900px) {
+    .hanafuda-card.normal {
+        width: 70px;
+        height: 105px;
+    }
+}
+
+@media (max-width: 768px) {
+    .hanafuda-card.normal {
+        width: clamp(52px, 12vw, 64px);
+        height: clamp(78px, 18vw, 96px);
+    }
+}
+
+@media (max-height: 520px) {
+    .hanafuda-card.normal {
+        width: clamp(46px, 10vw, 58px);
+        height: clamp(70px, 16vw, 88px);
+    }
+}

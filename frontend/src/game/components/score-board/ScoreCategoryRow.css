@@ -1,0 +1,36 @@
+.captured-preview {
+    position: fixed;
+    z-index: 1200;
+    width: min(320px, calc(100vw - 20px));
+    max-height: calc(100vh - 20px);
+    overflow: auto;
+    background: #fffdf9;
+    border: 1px solid rgba(0, 0, 0, 0.18);
+    border-radius: 10px;
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.24);
+    padding: 8px;
+    box-sizing: border-box;
+}
+
+.captured-preview-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #2f2f2f;
+    margin-bottom: 6px;
+}
+
+.captured-preview-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.captured-preview-cards img {
+    width: 34px;
+    height: 50px;
+    object-fit: contain;
+    border-radius: 4px;
+    box-shadow: 0 2px 7px rgba(0, 0, 0, 0.2);
+    background: #ffffff;
+}
+

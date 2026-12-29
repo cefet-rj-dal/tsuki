@@ -1,0 +1,138 @@
+.container-homepage {
+    width: 100%;
+    height: calc(100dvh - 70px);
+    min-height: calc(100dvh - 70px);
+    display: flex;
+    background-image: url('../../images/bg-homepage.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    position: relative;
+}
+
+.container-ranking{
+    width: 25%;
+    height: 100%;
+    background-color: white;
+    justify-content: center;
+    display: flex;
+    position: absolute;
+    right: 0;
+    box-shadow: 5px 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.container-create-new-game {
+    width: 75%; 
+    flex: 1;
+    min-height: 0;
+    padding: 1.25rem 1.75rem 0.5rem;
+    display: flex;
+    align-items: flex-start;
+    margin-top: 0;
+    justify-content: center;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(252, 88, 97, 0.45) transparent;
+}
+
+.container-create-new-game::-webkit-scrollbar {
+    width: 8px;
+}
+
+.container-create-new-game::-webkit-scrollbar-thumb {
+    background: rgba(252, 88, 97, 0.35);
+    border-radius: 999px;
+}
+
+.container-create-new-game::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.container-left {
+    flex: 1;
+    min-height: 0;
+    padding: 1.25rem 1.5rem 0.8rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.credits {
+    font-size: 0.9rem;
+    color: #333;
+    text-align: center;
+    margin-top: 2rem;
+}
+
+.homepage-admin-access {
+    display: flex;
+    justify-content: center;
+    flex-shrink: 0;
+    padding: 0.5rem 0;
+}
+
+@media (min-width: 1201px) {
+    .homepage-admin-access { width: 75%; }
+}
+.lp-link {
+    margin: 0 0.3rem;
+    color: #FC5861;
+    text-decoration: none;
+}
+
+@media (max-width: 1200px) {
+    .container-homepage {
+        flex-direction: column;
+        align-items: stretch;
+        height: auto;
+        min-height: 100vh;
+    }
+    .container-ranking {
+        width: 100%;
+        max-width: 100vw;
+        min-width: 0;
+        height: auto;
+        min-height: 300px;
+        position: static;
+        margin-left: 0;
+        margin-top: 2rem;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+    }
+    .container-create-new-game {
+        width: 100%;
+        margin-top: 0;
+        padding: 1rem;
+        overflow-y: visible;
+    }
+    .container-left {
+        padding: 1rem;
+    }
+}
+
+@media (max-width: 700px) {
+    .container-homepage {
+        flex-direction: column;
+        align-items: stretch;
+        min-height: unset;
+    }
+    .container-ranking {
+        width: 100%;
+        max-width: 100vw;
+        min-width: 0;
+        height: auto;
+        min-height: 200px;
+        position: static;
+        margin-left: 0;
+        margin-top: 1rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.06);
+    }
+    .container-create-new-game {
+        width: 100%;
+        margin-top: 0;
+        padding: 0.5rem;
+        overflow-y: visible;
+    }
+    .container-left {
+        padding: 0.5rem;
+    }
+}

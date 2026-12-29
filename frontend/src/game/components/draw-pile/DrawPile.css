@@ -1,0 +1,46 @@
+.draw-pile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.draw-button {
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    position: relative;
+}
+
+.draw-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.draw-count {
+    position: absolute;
+    bottom: -8px;
+    right: -8px;
+    background: #ff6a6a;
+    color: #1a1a1a;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.draw-label {
+    font-size: 12px;
+    color: rgba(0, 0, 0, 0.7);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+@media (max-width: 768px) {
+    .draw-pile {
+        flex-direction: row;
+        gap: 10px;
+    }
+}

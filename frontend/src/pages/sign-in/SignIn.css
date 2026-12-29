@@ -1,0 +1,27 @@
+.google-button-icon {
+    min-width: unset;
+    width: 44px;
+    height: 44px;
+    background: transparent;
+    border: none;
+    padding: 0;
+    border-radius: 999px;
+}
+
+.google-button-icon:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
+.google-icon {
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.google-icon svg {
+    width: 22px;
+    height: 22px;
+    display: block;
+}

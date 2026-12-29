@@ -1,0 +1,653 @@
+.new-game-setup-container {
+  background: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  width: min(720px, 100%);
+  padding: 1.1rem 1.4rem;
+  position: relative;
+  overflow: visible;
+
+}
+
+/* Partículas flutuantes */
+/* .particles-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+} */
+
+.floating-particle {
+  position: absolute;
+  font-size: 1.5rem;
+  opacity: 0.3;
+  animation: floatUpDown 4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes floatUpDown {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+    opacity: 0.3;
+  }
+  50% {
+    transform: translateY(-30px) rotate(180deg);
+    opacity: 0.7;
+  }
+}
+
+/* Header */
+.setup-header {
+  text-align: center;
+  margin-bottom: 1.4rem;
+  z-index: 2;
+  position: relative;
+}
+
+.setup-title {
+  font-size: clamp(1.9rem, 2.9vw, 2.2rem);
+  color: #2D3748;
+  margin-bottom: 0.35rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  animation: titleGlow 3s ease-in-out infinite;
+  font-weight: bold;
+}
+
+@keyframes titleGlow {
+  0%, 100% { text-shadow: 0 0 20px rgba(252, 88, 97, 0.3); }
+  50% { text-shadow: 0 0 30px rgba(252, 88, 97, 0.6); }
+}
+
+.title-icon {
+  color: #FC5861;
+  animation: iconSpin 4s ease-in-out infinite;
+  width: 1.05em;
+  height: 1.05em;
+}
+
+.title-icon-right {
+  color: #ffb835;
+}
+
+@keyframes iconSpin {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(10deg) scale(1.1); }
+  75% { transform: rotate(-10deg) scale(1.1); }
+}
+
+.setup-subtitle {
+  color: #FC5861;
+  font-size: 1.05rem;
+  margin: 0;
+  font-weight: 500;
+  animation: subtitlePulse 2s ease-in-out infinite;
+}
+
+@keyframes subtitlePulse {
+  0%, 100% { opacity: 0.8; }
+  50% { opacity: 1; }
+}
+
+.research-mode-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  margin: -0.4rem 0 0.85rem;
+  z-index: 3;
+}
+
+.research-mode-toggle,
+.research-option {
+  border: 1px solid rgba(252, 88, 97, 0.22);
+  background: rgba(255, 255, 255, 0.82);
+  color: #3D3B3D;
+  border-radius: 999px;
+  padding: 0.5rem 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+  box-shadow: 0 7px 22px rgba(45, 55, 72, 0.09);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.research-mode-toggle:hover,
+.research-option:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(252, 88, 97, 0.18);
+}
+
+.research-mode-toggle.active,
+.research-option.active {
+  background: linear-gradient(135deg, #FC5861 0%, #FFB835 100%);
+  color: white;
+  border-color: transparent;
+}
+
+.research-mode-options {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: rgba(255, 245, 245, 0.78);
+  border: 1px solid rgba(252, 88, 97, 0.16);
+}
+
+.deal-mode-options {
+  width: min(100%, 520px);
+  justify-content: center;
+}
+
+/* Seleção de oponente */
+.opponent-selection {
+  display: flex;
+  align-items: center;
+  gap: 1.8rem;
+  margin-bottom: 1rem;
+  z-index: 2;
+  position: relative;
+}
+
+.nav-arrow-btn {
+  background: white !important;
+  box-shadow: 0 8px 25px rgba(252, 88, 97, 0.2) !important;
+  border: 2px solid #FFE5E5 !important;
+  transition: all 0.3s ease !important;
+  width: 60px !important;
+  height: 60px !important;
+}
+
+.nav-arrow-btn:hover {
+  transform: translateY(-3px) scale(1.1) !important;
+  box-shadow: 0 12px 35px rgba(252, 88, 97, 0.4) !important;
+  border-color: #FC5861 !important;
+}
+
+.nav-arrow-btn:disabled {
+  opacity: 0.5 !important;
+  transform: none !important;
+}
+
+/* Showcase do oponente */
+.opponent-showcase {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.opponent-container {
+  position: relative;
+  border-radius: 50%;
+  padding: 20px;
+  background: none;
+  transition: all 0.3s ease;
+  animation: containerFloat 3s ease-in-out infinite;
+}
+
+@keyframes containerFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+.opponent-container.animating {
+  animation: switchOpponent 0.3s ease-in-out;
+}
+
+@keyframes switchOpponent {
+  0% { transform: scale(1) rotateY(0deg); opacity: 1; }
+  50% { transform: scale(0.8) rotateY(90deg); opacity: 0.3; }
+  100% { transform: scale(1) rotateY(0deg); opacity: 1; }
+}
+
+.opponent-glow {
+  border-radius: 50%;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.opponent-avatar {
+  width: 102px;
+  height: 154px;
+  object-fit: cover;
+  transition: all 0.3s ease;
+  animation: avatarPulse 2s ease-in-out infinite;
+}
+
+@keyframes avatarPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.opponent-container:hover .opponent-avatar {
+  transform: scale(1.1);
+}
+
+/* Badges */
+.rarity-badge {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  color: white;
+  padding: 0.3rem 0.6rem;
+  border-radius: 15px;
+  font-size: 0.7rem;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  animation: badgeGlow 2s ease-in-out infinite;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+@keyframes badgeGlow {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+/* Detalhes do oponente */
+.opponent-details {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.opponent-name {
+  font-size: 1.45rem;
+  color: #2D3748;
+  margin: 0;
+  font-weight: bold;
+  animation: nameShine 3s ease-in-out infinite;
+}
+
+@keyframes nameShine {
+  0%, 100% { text-shadow: 0 0 10px rgba(45, 55, 72, 0.3); }
+  50% { text-shadow: 0 0 20px rgba(45, 55, 72, 0.6); }
+}
+
+.algorithm-card {
+  width: min(280px, 74vw);
+  margin: 0 auto;
+  padding: 0.65rem 0.85rem;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.84);
+  border: 1px solid rgba(252, 88, 97, 0.17);
+  box-shadow: 0 10px 24px rgba(45, 55, 72, 0.08);
+}
+
+.algorithm-card p {
+  margin: 0.2rem 0 0.25rem;
+  color: #4A5568;
+  font-size: 0.8rem;
+  line-height: 1.25;
+}
+
+.algorithm-card small {
+  color: #FC5861;
+  font-weight: 800;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+}
+
+.algorithm-label {
+  color: #2D3748;
+  font-size: 0.94rem;
+  font-weight: 900;
+}
+
+.ai-duel-panel {
+  width: min(620px, 92%);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.7rem;
+  margin: -0.15rem 0 0.75rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(252, 88, 97, 0.16);
+  box-shadow: 0 12px 34px rgba(45, 55, 72, 0.09);
+  z-index: 2;
+}
+
+.duel-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.18rem;
+  min-width: 0;
+}
+
+.duel-side img {
+  width: 52px;
+  height: 72px;
+  object-fit: cover;
+}
+
+.duel-side strong {
+  color: #2D3748;
+  font-size: 0.88rem;
+}
+
+.duel-side small {
+  color: #FC5861;
+  font-weight: 800;
+  font-size: 0.74rem;
+}
+
+.duel-side-label {
+  color: #718096;
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.duel-versus {
+  width: 86px;
+  height: 48px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(252, 88, 97, 0.12), rgba(255, 184, 53, 0.2));
+  color: #FC5861;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.68rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.second-opponent-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.mini-arrow-btn {
+  width: 34px !important;
+  height: 34px !important;
+  background: white !important;
+  border: 1px solid rgba(252, 88, 97, 0.16) !important;
+  box-shadow: 0 6px 16px rgba(252, 88, 97, 0.13) !important;
+}
+
+.difficulty-badge {
+  color: white;
+  padding: 0.4rem 1rem;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  font-weight: bold;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  animation: difficultyPulse 2s ease-in-out infinite;
+}
+
+@keyframes difficultyPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+/* Indicadores de posição */
+.position-indicators {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.95rem;
+  z-index: 2;
+  position: relative;
+}
+
+.indicator {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(252, 88, 97, 0.3);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  animation: indicatorBlink 3s ease-in-out infinite;
+}
+
+@keyframes indicatorBlink {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.7; }
+}
+
+.indicator.active {
+  background: #FC5861;
+  transform: scale(1.3);
+  animation: activeIndicator 1s ease-in-out infinite;
+}
+
+@keyframes activeIndicator {
+  0%, 100% { box-shadow: 0 0 10px rgba(252, 88, 97, 0.5); }
+  50% { box-shadow: 0 0 20px rgba(252, 88, 97, 0.8); }
+}
+
+.indicator:hover {
+  transform: scale(1.2);
+  background: #FC5861;
+}
+
+/* Botão continuar */
+.continue-game-btn {
+  position: relative;
+  background: linear-gradient(135deg, #FC5861 0%, #FF6B6B 100%) !important;
+  color: white !important;
+  padding: 0.8rem 2.4rem !important;
+  border-radius: 30px !important;
+  font-weight: bold !important;
+  font-size: 0.98rem !important;
+  transition: all 0.3s ease !important;
+  overflow: hidden !important;
+  border: none !important;
+  box-shadow: 0 8px 25px rgba(252, 88, 97, 0.3) !important;
+  z-index: 2;
+  animation: buttonFloat 3s ease-in-out infinite;
+}
+
+@keyframes buttonFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+
+.continue-game-btn:hover {
+  transform: translateY(-5px) scale(1.05) !important;
+  box-shadow: 0 15px 35px rgba(252, 88, 97, 0.5) !important;
+}
+
+.continue-game-btn:disabled {
+  opacity: 0.7 !important;
+  transform: none !important;
+}
+
+.btn-shine {
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  transition: left 0.6s ease;
+}
+
+.continue-game-btn:hover .btn-shine {
+  left: 100%;
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+  .new-game-setup-container {
+    padding: 1rem;
+  }
+  
+  .setup-title {
+    font-size: 2rem;
+  }
+  
+  .opponent-selection {
+    gap: 1.5rem;
+  }
+  
+  .opponent-avatar {
+    width: 120px;
+    height: 120px;
+  }
+  
+  .nav-arrow-btn {
+    width: 50px !important;
+    height: 50px !important;
+  }
+}
+
+@media (max-height: 900px) {
+  .new-game-setup-container {
+    padding: 0.85rem 1.2rem;
+  }
+
+  .setup-header {
+    margin-bottom: 1rem;
+  }
+
+  .setup-title {
+    font-size: 1.72rem;
+  }
+
+  .setup-subtitle {
+    font-size: 1rem;
+  }
+
+  .research-mode-panel {
+    margin-bottom: 0.55rem;
+  }
+
+  .research-mode-toggle,
+  .research-option {
+    padding: 0.42rem 0.72rem;
+    font-size: 0.76rem;
+  }
+
+  .opponent-avatar {
+    width: 96px;
+    height: 142px;
+  }
+
+  .opponent-name {
+    font-size: 1.25rem;
+  }
+
+  .algorithm-card {
+    padding: 0.52rem 0.7rem;
+  }
+
+  .algorithm-card p {
+    font-size: 0.74rem;
+  }
+
+  .ai-duel-panel {
+    padding: 0.55rem 0.65rem;
+  }
+
+  .continue-game-btn {
+    padding: 0.75rem 2rem !important;
+    font-size: 0.92rem !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .opponent-selection {
+    gap: 1rem;
+  }
+  
+  .opponent-avatar {
+    width: 100px;
+    height: 100px;
+  }
+  
+  .setup-title {
+    font-size: 1.5rem;
+  }
+  
+  .continue-game-btn {
+    padding: 0.8rem 2rem !important;
+    font-size: 1rem !important;
+  }
+
+  .research-mode-options {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .ai-duel-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .duel-versus {
+    justify-self: center;
+  }
+}
+
+
+/* .new-game-setup-container {
+  text-align: center;
+  padding: 2rem;
+  background-color: rgba(255, 255, 255, 0.9);
+  border-radius: 12px;
+  max-width: 600px;
+  width: 100%;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+
+.opponent-selection {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.opponent-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.opponent-avatar {
+  width: 250px;
+  height: 250px;
+  object-fit: contain;
+
+}
+.opponent-mode {
+  font-weight: bold;
+  margin-top: 0.5rem;
+  color: #FC5861;
+}
+.setup-header{
+  margin-bottom: 1.5rem;
+}
+.setup-title{
+  margin: 0;
+  font-size: 2.2rem;
+  color: #3D3B3D;
+}
+.setup-subtitle{
+  margin: 0.3rem 0 0 0;
+  font-size: 1.3rem;
+  color:#FC5861;
+} */

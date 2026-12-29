@@ -1,0 +1,16 @@
+# For the server administrator: merge into the EXISTING Albali HTTPS VirtualHost.
+# Do not replace its certificates, other sites, or existing application rules.
+# Requires proxy, proxy_http, headers and alias modules.
+# Check ordering against existing catch-all ProxyPass/Location/PAM rules.
+# Preserve the prefix: both sides below intentionally include /tsuki-hanafuda/.
+
+RedirectMatch 302 ^/tsuki-hanafuda$ /tsuki-hanafuda/
+ProxyPass        "/tsuki-hanafuda/" "http://127.0.0.1:18000/tsuki-hanafuda/" connectiontimeout=5 timeout=120
+ProxyPassReverse "/tsuki-hanafuda/" "http://127.0.0.1:18000/tsuki-hanafuda/"
+
+<Location "/tsuki-hanafuda/">
+    AuthType None
+    Require all granted
+    ProxyPreserveHost On
+    RequestHeader set X-Forwarded-Proto "https"
+</Location>

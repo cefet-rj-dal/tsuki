@@ -1,0 +1,80 @@
+﻿.edit-username-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    font-family: var(--font-main);
+}
+
+.edit-username-icon-wrapper {
+    display: flex;
+    justify-content: center;
+}
+
+.edit-username-icon-circle {
+    background-color: #fef2f2;
+    padding: 1rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.edit-username-label {
+    font-weight: 500;
+    color: #374151;
+    margin-bottom: 0.5rem;
+    display: block;
+}
+
+.edit-username-charcount {
+    color: #6b7280;
+    margin-top: 0.5rem;
+    display: block;
+    font-size: 0.75rem;
+}
+
+.edit-username-rules-box {
+    background-color: #f9fafb;
+    padding: 1rem;
+    border-radius: 0.5rem;
+}
+
+.edit-username-rules-title {
+    font-weight: 500;
+    color: #1f2937;
+    margin-bottom: 0.5rem;
+}
+
+.edit-username-rules-list .MuiListItem-root {
+    padding: 0.125rem 0;
+}
+
+.edit-username-actions {
+    display: flex;
+    gap: 0.75rem;
+    padding-top: 1rem;
+}
+
+.edit-username-cancel {
+    padding: 0.5rem 1rem;
+    border: 1px solid #d1d5db !important;
+    color: #374151 !important;
+    border-radius: 0.5rem;
+    text-transform: none !important;
+}
+
+.edit-username-cancel:hover {
+    background-color: #f9fafb !important;
+}
+
+.edit-username-save {
+    padding: 0.5rem 1rem;
+    background-color: #ef4444 !important;
+    color: white !important;
+    border-radius: 0.5rem;
+    text-transform: none !important;
+}
+
+.edit-username-save:hover {
+    background-color: #dc2626 !important;
+}

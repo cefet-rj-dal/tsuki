@@ -1,0 +1,121 @@
+.ranking-card {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    border-radius: 12px;
+    background: #f3ede6;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.ranking-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+
+.ranking-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    font-size: 1.4rem;
+    margin-right: 10px;
+}
+
+.ranking-avatar {
+    width: 45px !important;
+    height: 45px !important;
+    margin-right: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.7);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.ranking-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.ranking-name {
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: #3D3B3D;
+}
+
+.ranking-score {
+    font-size: 0.9rem;
+    color: #6b5b4f;
+}
+
+.gold {
+    color: #FFD700;
+}
+
+.silver {
+    color: #C0C0C0;
+}
+
+.bronze {
+    color: #CD7F32;
+}
+
+.default-icon {
+    color: #888;
+}
+.ranking-number {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #555;
+    width: 32px;
+    text-align: center;
+}
+
+.ranking-card.highlight {
+    background: #e6f6e8;
+    border: 1px solid #6fbf73;
+}
+
+.rank-1 {
+    background: #fff1d6;
+}
+
+.rank-2 {
+    background: #eef1f4;
+}
+
+.rank-3 {
+    background: #ffe3cc;
+}
+
+.ranking-current {
+    border: 2px dashed #6fbf73;
+}
+
+.ranking-icon .gold,
+.ranking-icon .silver,
+.ranking-icon .bronze {
+    animation: medal-pop 1.8s ease-in-out infinite;
+    transform-origin: center;
+}
+
+.ranking-icon .silver {
+    animation-delay: 0.2s;
+}
+
+.ranking-icon .bronze {
+    animation-delay: 0.4s;
+}
+
+@keyframes medal-pop {
+    0%, 100% {
+        transform: translateY(0) scale(1);
+        filter: drop-shadow(0 0 0 rgba(0, 0, 0, 0.0));
+    }
+    50% {
+        transform: translateY(-2px) scale(1.06);
+        filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.18));
+    }
+}

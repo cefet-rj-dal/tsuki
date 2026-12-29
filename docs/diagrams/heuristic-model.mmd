@@ -1,0 +1,21 @@
+flowchart LR
+    A[Jogada candidata] --> B[Valor de captura]
+    A --> C[Progresso de yaku]
+    A --> D[Bônus de família]
+    A --> E[Vitória obrigatória]
+    A --> F[Risco de descarte]
+    A --> G[Potencial futuro]
+    A --> H[Pressão da mesa]
+
+    B --> Z[Score heurístico]
+    C --> Z
+    D --> Z
+    E --> Z
+    F --> Z
+    G --> Z
+    H --> Z
+
+    Z --> I[Greedy escolhe maior score]
+    Z --> J[Expectiminimax avalia ramos]
+    Z --> K[MCTS guia seleção e rollout]
+

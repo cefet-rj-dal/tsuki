@@ -1,0 +1,5 @@
+# Apply only during public HTTPS validation/cutover, with all three base files.
+services:
+  backend:
+    environment:
+      CORS_ALLOWED_ORIGINS: http://localhost:18000,https://albali.eic.cefet-rj.br
