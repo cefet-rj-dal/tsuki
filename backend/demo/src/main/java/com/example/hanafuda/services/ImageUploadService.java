@@ -21,7 +21,8 @@ public class ImageUploadService {
         Map<String, Object> options = Map.of(
                 "folder", "users/" + userId,
                 "public_id", "avatar",
-                "overwrite", true
+                "overwrite", true,
+                "resource_type", "image"
         );
 
         Map uploadResult = cloudinary.uploader()

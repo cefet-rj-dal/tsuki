@@ -69,11 +69,23 @@ export function cardValue(card) {
     return 0;
 }
 
+export function cardCategory(card) {
+    if (!card) {
+        return null;
+    }
+
+    if (cardValue(card) === 50) {
+        return "hikari";
+    }
+
+    return card.type || null;
+}
+
 function addYaku(yakuDetails, name, points, cardIds = []) {
     yakuDetails.push({ name, points, cardIds });
 }
 
-export function computeKoiKoiScore(capturedCards = []) {
+export function computeRoppyakkenScore(capturedCards = []) {
     const safeCards = Array.isArray(capturedCards) ? capturedCards.filter(Boolean) : [];
     const ids = new Set(safeCards.map((card) => card.id).filter(Boolean));
     const monthCounts = new Map();
@@ -167,12 +179,14 @@ export function computeKoiKoiScore(capturedCards = []) {
     };
 }
 
+export const computeKoiKoiScore = computeRoppyakkenScore;
+
 export function hasSpecialVictory(capturedCards = []) {
-    const { yaku } = computeKoiKoiScore(capturedCards);
+    const { yaku } = computeRoppyakkenScore(capturedCards);
     return yaku.includes("Shiko") || yaku.includes("Nanatan");
 }
 
 export function getSpecialVictoryYaku(capturedCards = []) {
-    const { yakuDetails } = computeKoiKoiScore(capturedCards);
+    const { yakuDetails } = computeRoppyakkenScore(capturedCards);
     return yakuDetails.find((item) => item.name === "Shiko" || item.name === "Nanatan") ?? null;
 }

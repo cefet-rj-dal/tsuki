@@ -40,3 +40,11 @@ test.each(['Ana - Hikari (1)', 'Ana - Sanko (5 pts)'])('mostra %s ao passar o mo
     fireEvent.mouseLeave(trigger);
     await waitFor(() => expect(screen.queryByRole('tooltip')).not.toBeInTheDocument());
 });
+
+test('agrupa feb-tane (50 pts) junto das cartas Hikari e nao em Tane', () => {
+    useMediaQuery.mockImplementation(query => query.includes('min-width'));
+    const febCard = { id: 'feb-tane', name: 'February - Tane', month: 2, type: 'tane', image: '/feb.svg' };
+    render(<ScoreBoard playerName="Ana" playerScore={50} playerCaptured={[febCard]} />);
+    expect(screen.getByRole('button', { name: 'Ana - Hikari (1)' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Ana - Tane (1)' })).not.toBeInTheDocument();
+});

@@ -56,7 +56,7 @@
 .game-layout .player-action-button { min-height: 30px; padding: 4px 10px; }
 .game-layout .hanafuda-card.selected { transform: translateY(-4px); }
 @media (max-height: 500px) and (orientation: landscape) {
-    .game-board > * { --card-width: min(44px, calc((100cqw - 160px) / 8 - 5px), max(20px, calc((100cqh - 80px) / 5.5))); }
+    .game-board > * { --card-width: min(56px, calc((100cqw - 160px) / 8 - 5px), max(26px, calc((100cqh - 56px) / 4.2))); }
     .game-layout .opponent-row, .game-layout .player-row { padding: 2px 70px; }
     .game-layout .row-avatar { position: absolute; left: 4px; top: 3px; max-width: 65px; }
     .game-layout .player-turn-guide { position: absolute; right: 2px; bottom: 2px; width: 65px; }
@@ -64,6 +64,13 @@
     .game-layout .player-action-bar { position: absolute; right: 2px; bottom: 40px; min-height: 0; }
     .game-layout .player-action-button { max-width: 65px; font-size: 8px; }
     .game-layout .center-row { padding: 2px 10px; }
-    .game-layout .table-inner { padding: 6px 8px; }
-    .game-layout .table-cards { --card-width: min(44px, max(20px, calc((100cqh - 80px) / 5.5))); gap: 5px; }
+    .game-layout .game-table { align-items: center; overflow-x: auto; overflow-y: hidden; }
+    .game-layout .table-inner { padding: 4px 8px; min-width: max-content; justify-content: safe center; }
+    .game-layout .table-cards {
+        --card-width: min(56px, calc((100cqw - 140px) / 8 - 5px), max(26px, calc((100cqh - 56px) / 4.2)));
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 5px;
+    }
+    .game-layout .table-card { flex: 0 0 auto; }
 }

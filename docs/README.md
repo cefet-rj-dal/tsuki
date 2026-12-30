@@ -1,4 +1,4 @@
-# Hanafuda Koi-Koi - IA
+# Hanafuda Roppyakken (六百間) - IA
 
 Deploy temporário: [Vercel + Render gratuito + Supabase](deploy-temporario.md).
 

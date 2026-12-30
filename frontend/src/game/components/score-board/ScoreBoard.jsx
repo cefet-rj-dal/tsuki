@@ -3,6 +3,7 @@ import { Button, Dialog, DialogTitle, DialogContent, DialogActions, useMediaQuer
 import GameGuide from "../../../components/game-guide/GameGuide";
 import ScoreCategoryRow from "./ScoreCategoryRow";
 import YakuChip from "./YakuChip";
+import { cardCategory } from "../../utils/scoring";
 import "./ScoreBoard.css";
 
 export default function ScoreBoard({
@@ -20,7 +21,8 @@ export default function ScoreBoard({
     const groupByType = (cards) => {
         const groups = { hikari: [], tane: [], tanzaku: [], kasu: [] };
         for (const card of cards) {
-            if (groups[card.type]) groups[card.type].push(card);
+            const category = cardCategory(card);
+            if (groups[category]) groups[category].push(card);
         }
         return groups;
     };

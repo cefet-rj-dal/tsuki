@@ -1,6 +1,6 @@
 # Tsuki
 
-Ambiente para avaliação de algoritmos de inteligência artificial aplicados ao jogo de cartas Hanafuda (Koi-Koi).
+Ambiente para avaliação de algoritmos de inteligência artificial aplicados ao jogo de cartas Hanafuda (variante nipo-brasileira do Roppyakken — 六百間).
 
 Desenvolvido no âmbito do TCC de Ana Carolina Sá Coelho da Silva (CEFET/RJ — DAL).
 
